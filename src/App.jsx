@@ -1,10 +1,3 @@
-/**
- * @file App.jsx
- * Root component. Owns the top-level view state and wires together the three main views:
- * Landing, ModulePage and CertificatePage. Navigation is managed via a `view` string rather
- * than React Router so the built app works from `file://` URLs without a server.
- */
-
 import { useState } from 'react';
 import { useProgress } from './hooks/useProgress';
 import { MODULES } from './data/courseData';
@@ -16,18 +9,24 @@ import CMFloatAd from './cmFloatAd';
 
 export default function App() {
   const {
-    progress, setFirstName, setFullName, startFresh, completeModule,
-    isModuleUnlocked, isModuleComplete, getNextIncompleteModule, allModulesComplete, resetProgress
+    progress, status, apiError,
+    initialize, startCourse, setFullName, completeModule,
+    isModuleUnlocked, isModuleComplete, getNextIncompleteModule, allModulesComplete,
+    logout,
   } = useProgress();
 
   const [view, setView] = useState('landing');
   const [currentModuleId, setCurrentModuleId] = useState(1);
-  const [showComplete, setShowComplete] = useState(false);
 
   const currentModule = MODULES.find(m => m.id === currentModuleId);
 
-  const handleStart = (name) => {
-    if (name) startFresh(name);
+  const handleCodeSubmit = (code) => {
+    initialize(code);
+    // status will update to 'ready' or 'error'; Landing re-renders automatically.
+  };
+
+  const handleStartCourse = () => {
+    startCourse();
     setCurrentModuleId(1);
     setView('module');
   };
@@ -69,15 +68,19 @@ export default function App() {
   if (view === 'landing') {
     return (
       <>
-      <Landing
-        progress={progress}
-        onStart={handleStart}
-        onContinue={handleContinue}
-        onGoToModule={handleGoToModule}
-        isModuleUnlocked={isModuleUnlocked}
-        isModuleComplete={isModuleComplete}
-      />
-      <CMFloatAd bgColor="transparent" color='white'/>
+        <Landing
+          progress={progress}
+          status={status}
+          apiError={apiError}
+          onCodeSubmit={handleCodeSubmit}
+          onStartCourse={handleStartCourse}
+          onContinue={handleContinue}
+          onGoToModule={handleGoToModule}
+          onLogout={logout}
+          isModuleUnlocked={isModuleUnlocked}
+          isModuleComplete={isModuleComplete}
+        />
+        <CMFloatAd bgColor="transparent" color="white" />
       </>
     );
   }
@@ -85,29 +88,29 @@ export default function App() {
   if (view === 'certificate') {
     return (
       <>
-      <CertificatePage
-        progress={progress}
-        onGoHome={handleGoHome}
-        onSetFullName={setFullName}
-      />
-      <CMFloatAd bgColor="transparent"/>
+        <CertificatePage
+          progress={progress}
+          onGoHome={handleGoHome}
+          onSetFullName={setFullName}
+        />
+        <CMFloatAd bgColor="transparent" />
       </>
     );
   }
 
   return (
     <>
-    <Layout progress={progress} onGoHome={handleGoHome} currentModuleId={currentModuleId}>
-      <ModulePage
-        key={currentModuleId}
-        module={currentModule}
-        progress={progress}
-        onModuleComplete={handleModuleComplete}
-        onGoHome={handleGoHome}
-        isLast={currentModuleId === MODULES.length}
-      />
-    </Layout>
-    <CMFloatAd bgColor="transparent"/>
+      <Layout progress={progress} onGoHome={handleGoHome} currentModuleId={currentModuleId}>
+        <ModulePage
+          key={currentModuleId}
+          module={currentModule}
+          progress={progress}
+          onModuleComplete={handleModuleComplete}
+          onGoHome={handleGoHome}
+          isLast={currentModuleId === MODULES.length}
+        />
+      </Layout>
+      <CMFloatAd bgColor="transparent" />
     </>
   );
 }

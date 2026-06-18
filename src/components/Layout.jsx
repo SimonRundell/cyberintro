@@ -48,12 +48,12 @@ export default function Layout({ children, progress, onGoHome, currentModuleId }
           </button>
 
           <div className="flex items-center gap-4 flex-1 justify-end">
-            {progress.firstName && (
+            {progress.studentCode && (
               <div className="hidden sm:flex items-center gap-2">
                 <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold">
-                  {progress.firstName[0].toUpperCase()}
+                  {progress.studentCode[0].toUpperCase()}
                 </div>
-                <span className="text-sm text-slate-300">{progress.firstName}</span>
+                <span className="text-sm text-slate-300 font-mono">{progress.studentCode}</span>
               </div>
             )}
             <div className="flex items-center gap-2 min-w-[120px]">
