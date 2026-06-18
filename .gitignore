@@ -15,6 +15,9 @@ dist-ssr
 # Credentials and local config (use .example.config.json as a template)
 .config.json
 api/.config.json
+public/video/*.mp4
+public/video/*.srt
+
 
 # Editor directories and files
 .vscode/*

@@ -1,12 +1,42 @@
 # Cybersecurity Essentials
 
-> Version 0.1.1
+> Version 0.1.2
 
 An interactive, self-contained cybersecurity course for Year 9 students. Seven modules covering online safety, cyber threats, digital privacy and incident response — each with guided reading, an interactive exercise and a graded quiz. Students who pass all seven modules receive a printable certificate of completion.
 
 ---
 
 ## Changelog
+
+### v0.1.2 — 2026-06-18
+
+#### New features
+
+- **Video player** — new `VideoPlayer` component (`src/components/VideoPlayer.jsx`) renders an inline HTML5 player per learning section. The player is visible immediately but does not autoplay; the student must click to start. SRT subtitle files are supported via a `<track>` element. Chrome and Firefox accept SRT directly; convert to WebVTT (`.vtt`) for Safari/Edge if needed.
+
+- **Section layout with video** — when a section in `courseData.js` defines a `video` field, the player is shown at the top of that section and the reading paragraphs are moved into a collapsible "More info..." accordion beneath it. Key points, info boxes, and Dig Deeper panels remain visible alongside the player. Sections without a `video` field are unaffected.
+
+- **`courseData.js` — video fields added to `Section` typedef** — sections now support three optional fields: `video` (MP4 filename in `public/video/`), `videoSub` (matching SRT filename), and `videoTitle` (caption displayed above the player). Module 1 sections include placeholder filenames as implementation examples.
+
+  > **Note for implementers:** Video files are not included in this repository and must be recorded, commissioned, or sourced independently. Place MP4 files (and optional SRT subtitles) in `public/video/` and reference them by filename in `courseData.js`.
+
+- **Anonymous progress tracking via PHP/MySQL backend** — student codes are now created automatically on first use; no pre-seeding of codes is required. The architecture has moved from localStorage to a PHP REST API backed by MySQL. Progress survives clearing the browser cache.
+
+- **Returning student confirmation screen** — when a previously seen code is re-entered, the student is shown a summary (their code, their current module, and the date/time of last access) and can choose to proceed or enter a different code.
+
+- **Progress saved at exercise and quiz completion** — exercise completion now records an `exerciseDone` flag per module in the database in addition to the existing save triggered by passing the quiz.
+
+- **Runtime config** — `public/.config.json` is fetched at startup so the API base URL can be changed per deployment without rebuilding.
+
+#### Fixes
+
+- **`save.php` — HTTP 500 on every save** — two bugs fixed: a parameter-order mismatch in the prepared statement (progress JSON was being passed as the primary key), and use of the `VALUES()` function in `ON DUPLICATE KEY UPDATE` which is deprecated and removed in newer MySQL/MariaDB versions. Replaced with `INSERT IGNORE` + plain `UPDATE`.
+
+- **`save.php` — ISO 8601 datetime rejected by MySQL** — JavaScript's `new Date().toISOString()` produces a format (`2026-06-18T16:52:31.433Z`) that MySQL `DATETIME` columns reject. `save.php` now converts the value with `date('Y-m-d H:i:s', strtotime(...))` before writing.
+
+- **`completeModule` — lost `exerciseDone` flag** — the module state update was overwriting the whole module object rather than spreading existing fields, discarding the `exerciseDone` flag set earlier in the session. Fixed to spread `...p.modules[moduleId]` before applying quiz results.
+
+---
 
 ### v0.1.1 — 2026-06-17
 

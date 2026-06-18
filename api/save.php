@@ -23,29 +23,26 @@ if ($code === '' || $prog === null) {
 }
 
 try {
-    $db   = getDB();
-    $check = $db->prepare('SELECT code FROM students WHERE code = ?');
-    $check->execute([$code]);
-    if (!$check->fetch()) {
-        http_response_code(404);
-        echo json_encode(['error' => 'Invalid student code.']);
-        exit;
-    }
+    $db        = getDB();
+    // JavaScript sends ISO 8601 (e.g. "2026-06-18T16:52:31.433Z"); MySQL DATETIME needs "YYYY-MM-DD HH:MM:SS".
+    $startDate = isset($prog['startDate'])
+        ? date('Y-m-d H:i:s', strtotime($prog['startDate']))
+        : null;
 
-    // Surface full_name and start_date as proper columns for teacher queries.
-    $fullName  = isset($prog['fullName'])  ? (string) $prog['fullName']  : null;
-    $startDate = isset($prog['startDate']) ? (string) $prog['startDate'] : null;
+    // Ensure the row exists (load.php inserts it, but be defensive).
+    $db->prepare('INSERT IGNORE INTO students (code) VALUES (?)')->execute([$code]);
 
-    $stmt = $db->prepare(
+    // COALESCE preserves the original start_date once set.
+    $db->prepare(
         'UPDATE students
-            SET progress = ?, full_name = ?, start_date = ?
+            SET progress   = ?,
+                start_date = COALESCE(start_date, ?)
           WHERE code = ?'
-    );
-    $stmt->execute([json_encode($prog), $fullName, $startDate, $code]);
+    )->execute([json_encode($prog), $startDate, $code]);
 
     echo json_encode(['success' => true]);
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Server error — please try again.']);
+    echo json_encode(['error' => $e->getMessage()]);
 }

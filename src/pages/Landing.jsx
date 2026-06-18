@@ -27,11 +27,26 @@ const GRADIENT_CLASSES = {
 };
 
 /**
+ * Formats a MySQL datetime string (YYYY-MM-DD HH:MM:SS) as dd/mm/yyyy hh:mm.
+ * @param {string|null} raw
+ * @returns {string}
+ */
+function formatDateTime(raw) {
+  if (!raw) return 'Unknown';
+  const d = new Date(raw.replace(' ', 'T'));
+  if (isNaN(d)) return raw;
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
  * @param {Object} props
  * @param {import('../hooks/useProgress').ProgressState} props.progress
- * @param {'idle'|'loading'|'ready'|'error'} props.status
+ * @param {'idle'|'loading'|'found'|'ready'|'error'} props.status
  * @param {string|null} props.apiError
+ * @param {string|null} props.lastAccessed
  * @param {(code: string) => void} props.onCodeSubmit
+ * @param {() => void} props.onProceed
  * @param {() => void} props.onStartCourse
  * @param {() => void} props.onContinue
  * @param {(moduleId: number) => void} props.onGoToModule
@@ -40,8 +55,8 @@ const GRADIENT_CLASSES = {
  * @param {(moduleId: number) => boolean} props.isModuleComplete
  */
 export default function Landing({
-  progress, status, apiError,
-  onCodeSubmit, onStartCourse, onContinue, onGoToModule, onLogout,
+  progress, status, apiError, lastAccessed,
+  onCodeSubmit, onProceed, onStartCourse, onContinue, onGoToModule, onLogout,
   isModuleUnlocked, isModuleComplete,
 }) {
   const [code, setCode] = useState('');
@@ -57,6 +72,47 @@ export default function Landing({
   };
 
   const renderHeroContent = () => {
+    if (status === 'found') {
+      const nextModule = MODULES.find(m => !progress.modules[m.id]?.passed);
+      const currentOn = nextModule
+        ? `Module ${nextModule.id}: ${nextModule.title}`
+        : 'All modules complete';
+
+      return (
+        <div className="max-w-md mx-auto bg-white/10 backdrop-blur rounded-2xl p-6 space-y-4">
+          <h2 className="text-blue-200 font-bold text-lg">Returning student found</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-slate-400">User code</dt>
+              <dd className="font-mono text-white">{progress.studentCode}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-400">Currently on</dt>
+              <dd className="text-white text-right">{currentOn}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-400">Last accessed</dt>
+              <dd className="text-white">{formatDateTime(lastAccessed)}</dd>
+            </div>
+          </dl>
+          <div className="flex flex-col gap-2 pt-2">
+            <button
+              onClick={onProceed}
+              className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-base transition-colors"
+            >
+              Proceed →
+            </button>
+            <button
+              onClick={onLogout}
+              className="w-full py-2.5 bg-white/10 hover:bg-white/20 rounded-xl text-sm text-slate-300 transition-colors"
+            >
+              Re-enter code
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     if (status === 'loading') {
       return (
         <div className="max-w-sm mx-auto flex flex-col items-center gap-4">

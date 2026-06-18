@@ -2,11 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { MODULES } from '../data/courseData';
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? '/api';
 const SESSION_KEY = 'cyberStudentCode';
 
 const defaultModules = Object.fromEntries(
-  MODULES.map(m => [m.id, { completed: false, quizScore: null, quizTotal: null, passed: false }])
+  MODULES.map(m => [m.id, { exerciseDone: false, completed: false, quizScore: null, quizTotal: null, passed: false }])
 );
 
 const defaultProgress = {
@@ -16,10 +15,14 @@ const defaultProgress = {
   modules: { ...defaultModules },
 };
 
-export function useProgress() {
+/**
+ * @param {string} apiBase - Base URL for the PHP REST API (e.g. "http://localhost/api")
+ */
+export function useProgress(apiBase) {
   const [progress, setProgress] = useState(defaultProgress);
-  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'ready' | 'error'
+  const [status, setStatus] = useState('idle'); // 'idle'|'loading'|'found'|'ready'|'error'
   const [apiError, setApiError] = useState(null);
+  const [lastAccessed, setLastAccessed] = useState(null);
 
   // Prevents the save effect from firing when we first load data from the API.
   const skipNextSaveRef = useRef(false);
@@ -27,7 +30,7 @@ export function useProgress() {
   // On mount: restore the session if a code was saved this browser session.
   useEffect(() => {
     const saved = sessionStorage.getItem(SESSION_KEY);
-    if (saved) _load(saved);
+    if (saved) _load(saved, false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist to the API whenever progress changes, except on the initial load.
@@ -40,11 +43,16 @@ export function useProgress() {
     _save(progress);
   }, [progress]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function _load(code) {
+  /**
+   * @param {string}  code
+   * @param {boolean} confirm - When true, pause at 'found' for returning students so
+   *                            the UI can show their progress summary before continuing.
+   */
+  async function _load(code, confirm = false) {
     setStatus('loading');
     setApiError(null);
     try {
-      const { data } = await axios.get(`${API_BASE}/load.php`, { params: { code } });
+      const { data } = await axios.get(`${apiBase}/load.php`, { params: { code } });
       skipNextSaveRef.current = true;
       setProgress({
         ...defaultProgress,
@@ -53,7 +61,13 @@ export function useProgress() {
         modules: { ...defaultModules, ...(data.progress?.modules || {}) },
       });
       sessionStorage.setItem(SESSION_KEY, code);
-      setStatus('ready');
+
+      if (confirm && data.progress !== null) {
+        setLastAccessed(data.lastAccessed ?? null);
+        setStatus('found');
+      } else {
+        setStatus('ready');
+      }
       return true;
     } catch (err) {
       setApiError(err.response?.data?.error ?? 'Could not connect to the server.');
@@ -65,21 +79,23 @@ export function useProgress() {
   async function _save(prog) {
     if (!prog.studentCode) return;
     try {
-      await axios.post(`${API_BASE}/save.php`, {
+      await axios.post(`${apiBase}/save.php`, {
         code: prog.studentCode,
         progress: {
-          fullName:  prog.fullName,
           startDate: prog.startDate,
           modules:   prog.modules,
         },
       });
-    } catch {
-      // Silent — saves are best-effort; student work is not lost mid-session.
+    } catch (err) {
+      console.error('Progress save failed:', err.response?.data?.error ?? err.message);
     }
   }
 
   /** Load (or create) progress for the given school-issued code. */
-  const initialize = (code) => _load(code.trim());
+  const initialize = (code) => _load(code.trim(), true);
+
+  /** Move from 'found' to 'ready' after the student confirms their identity. */
+  const proceed = () => setStatus('ready');
 
   /** Record the course start date on the student's first lesson. */
   const startCourse = () => {
@@ -91,6 +107,17 @@ export function useProgress() {
     setProgress(p => ({ ...p, fullName: name.trim() }));
   };
 
+  /** Record that the student finished the interactive exercise for a module. */
+  const completeExercise = (moduleId) => {
+    setProgress(p => ({
+      ...p,
+      modules: {
+        ...p.modules,
+        [moduleId]: { ...p.modules[moduleId], exerciseDone: true },
+      },
+    }));
+  };
+
   /**
    * Record a quiz attempt.  Returns true if the student passed (≥ 60%).
    */
@@ -100,7 +127,7 @@ export function useProgress() {
       ...p,
       modules: {
         ...p.modules,
-        [moduleId]: { completed: passed, quizScore: score, quizTotal: total, passed },
+        [moduleId]: { ...p.modules[moduleId], completed: passed, quizScore: score, quizTotal: total, passed },
       },
     }));
     return passed;
@@ -141,8 +168,11 @@ export function useProgress() {
     progress,
     status,
     apiError,
+    lastAccessed,
     initialize,
+    proceed,
     startCourse,
+    completeExercise,
     setFullName,
     completeModule,
     isModuleUnlocked,

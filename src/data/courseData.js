@@ -26,6 +26,10 @@
  * @typedef {Object} Section
  * @property {string} id - Unique identifier (e.g. "s1-2"); must be unique across all modules
  * @property {string} heading - Section heading displayed as an <h2>
+ * @property {string} [video] - Filename of an MP4 in /public/video/ (e.g. "intro.mp4"). When present,
+ *   the player is shown and paragraphs are collapsed behind a "More info..." accordion.
+ * @property {string} [videoSub] - Matching SRT subtitle filename in /public/video/ (e.g. "intro.srt")
+ * @property {string} [videoTitle] - Caption displayed above the video player
  * @property {string[]} paragraphs - Ordered body paragraphs
  * @property {string[]} [keyPoints] - Short bullet-point takeaways shown in a highlighted block
  * @property {InfoBox} [infoBox] - Optional callout box appended after the paragraphs
@@ -133,6 +137,9 @@ export const MODULES = [
       {
         id: "s1-1",
         heading: "The Digital World We Live In",
+        video: "s1.1.mp4",
+        videoSub: "s1.1.srt",
+        videoTitle: "The Digital World We Live In",
         paragraphs: [
           "Technology is woven into almost every part of your daily life. You probably use your phone, tablet or laptop dozens of times a day — messaging friends, streaming music, playing games, doing homework, scrolling social media. Every time you do, you're creating data: information about who you are, where you go, what you like, and what you do.",
           "Cybersecurity is the practice of protecting that data — and the systems that hold it — from digital attacks. It covers everything from your personal social media accounts to the NHS computer systems that hold your medical records. When those systems are compromised, the effects can be serious: financial loss, stolen identities, disrupted services, and real harm to real people.",
@@ -156,6 +163,9 @@ export const MODULES = [
       {
         id: "s1-2",
         heading: "Types of Cyber Threats",
+        video: "s1.2.mp4",
+        videoSub: "s1.2.srt",
+        videoTitle: "Types of Cyber Threats",
         paragraphs: [
           "Cyber threats come in many forms. Some are automated — software programs that scan the internet looking for easy targets. Others involve real people deliberately trying to deceive you. Most successful attacks combine both: automated tools that find weaknesses, and human manipulation that tricks victims into making mistakes.",
           "The main threat categories are: malware (malicious software designed to damage, steal or spy), phishing and social engineering (tricking people into revealing information or clicking dangerous links), hacking (gaining unauthorised access to accounts or systems), and ransomware (locking your files and demanding payment). You'll cover each of these in detail throughout this course.",
@@ -174,6 +184,9 @@ export const MODULES = [
       {
         id: "s1-3",
         heading: "You Are the First Line of Defence",
+        video: "s1.3.mp4",
+        videoSub: "s1.3.srt",
+        videoTitle: "How bad guys trick good people",
         paragraphs: [
           "Here's something that might surprise you: the majority of successful cyber attacks don't work by breaking through firewalls or cracking complex encryption. They work because a human made a mistake. Clicking a dodgy link, using a weak password, ignoring a security update, trusting a message that seemed legitimate — these are the doors that attackers walk through.",
           "According to Verizon's annual Data Breach Investigations Report, over 74% of data breaches involve a human element. That's not a criticism — it's simply how attacks are designed. Criminals spend enormous effort making their attacks look convincing, creating panic and urgency so you act before you think.",
@@ -282,6 +295,9 @@ export const MODULES = [
       {
         id: "s2-1",
         heading: "Why Passwords Matter",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Why Passwords Matter",
         paragraphs: [
           "Your password is the key to your digital life. Lose control of it, and you lose control of your email, social media, gaming accounts, shopping history, photos — and potentially far more. Many people reuse the same password across multiple sites, which means one compromised account can cascade into many.",
           "Attackers use several methods to crack passwords. Brute force attacks try millions of common passwords automatically. Dictionary attacks try lists of real words and common substitutions (like replacing 'a' with '@'). Credential stuffing uses passwords stolen from one data breach to try to log in to other services — so if your password leaked on one site and you used it elsewhere, every account is now at risk.",
@@ -300,6 +316,9 @@ export const MODULES = [
       {
         id: "s2-2",
         heading: "What Makes a Strong Password?",
+        video: "s2.2.mp4",
+        videoSub: "s2.2.srt",
+        videoTitle: "What Makes a Strong Password?",
         paragraphs: [
           "A strong password is one that takes a very long time for an automated system to guess. Length is the single most important factor — a 20-character password is vastly harder to crack than an 8-character one, even if the short one has symbols in it. Think of it mathematically: each additional character multiplies the number of possibilities.",
           "Passphrases are one of the best approaches: four or more random words strung together (like 'coffee-purple-dragon-lamp') are long, memorable, and extremely hard to guess. They beat complex but short passwords like 'P@$$w0rd' in both security and memorability.",
@@ -323,6 +342,9 @@ export const MODULES = [
       {
         id: "s2-3",
         heading: "Password Managers",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Password Managers",
         paragraphs: [
           "A password manager is software that stores all your passwords securely in an encrypted vault. You only need to remember one strong master password — the manager remembers and fills in all the others. This means you can have a unique, random, complex password for every single account without having to remember any of them.",
           "Password managers like Bitwarden (free, open-source), 1Password, and Dashlane also generate strong random passwords for you when you create new accounts. They can automatically fill in login forms, work across all your devices, and alert you if any of your passwords appear in a known data breach.",
@@ -341,6 +363,9 @@ export const MODULES = [
       {
         id: "s2-4",
         heading: "Two-Factor Authentication (2FA)",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Two-Factor Authentication (2FA)",
         paragraphs: [
           "Two-factor authentication (2FA) adds a second layer of security to your accounts. Even if someone has your password, they still can't log in without the second factor. It's like having a key to your house but also needing a fingerprint to open the door.",
           "The three types of authentication are: something you know (password), something you have (your phone for a code), and something you are (fingerprint or face). 2FA combines at least two of these. The most common forms are: SMS codes (a text message with a one-time code), authenticator apps (like Google Authenticator or Microsoft Authenticator, which generate codes on your phone), and physical security keys.",
@@ -455,6 +480,9 @@ export const MODULES = [
       {
         id: "s3-1",
         heading: "What is Social Engineering?",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "What is Social Engineering?",
         paragraphs: [
           "Social engineering is the art of manipulating people into giving away information or taking actions they shouldn't. Rather than hacking technical systems, social engineers hack humans — exploiting trust, fear, urgency, and authority to make people act without thinking.",
           "Phishing, smishing and vishing are all forms of social engineering. The word 'phishing' is a deliberate misspelling of 'fishing' — attackers cast a wide net and see who takes the bait. Modern attacks can be highly sophisticated, with realistic logos, convincing language, and carefully faked details. Even technically savvy people can be fooled.",
@@ -473,6 +501,9 @@ export const MODULES = [
       {
         id: "s3-2",
         heading: "Phishing Emails",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Phishing Emails",
         paragraphs: [
           "Phishing emails impersonate trusted organisations — banks, HMRC, Apple, PayPal, Royal Mail, Netflix — to trick you into clicking a link and entering your credentials on a fake website. The emails look convincing: they copy the real company's logo, branding and layout. The links even show URLs that look plausible until you look closely.",
           "Key red flags to look for: a sender email address that doesn't match the real company (e.g. 'security@paypa1-secure.com' instead of 'paypal.com'); urgent or threatening language ('your account will be suspended'); a generic greeting ('Dear Valued Customer') instead of your name; requests for personal information or login credentials; and links where hovering reveals a suspicious URL.",
@@ -497,6 +528,9 @@ export const MODULES = [
       {
         id: "s3-3",
         heading: "Smishing — SMS Phishing",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Smishing — SMS Phishing",
         paragraphs: [
           "Smishing is phishing via text message (SMS). You might receive a text claiming to be from Royal Mail ('your parcel is waiting — pay £2.99'), your bank ('unusual activity detected'), HMRC ('you're due a tax refund'), or even a friend ('I'm stuck abroad and need money'). The text usually contains a link to a fake website.",
           "What makes smishing particularly dangerous is that texts feel more personal and immediate than emails. Many people are more guarded with email but let their guard down with texts. Additionally, mobile browsers don't always make it easy to inspect URLs before visiting them.",
@@ -515,6 +549,9 @@ export const MODULES = [
       {
         id: "s3-4",
         heading: "Vishing — Voice / Phone Scams",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Vishing — Voice / Phone Scams",
         paragraphs: [
           "Vishing (voice phishing) involves scam phone calls where attackers pretend to be someone trustworthy — your bank, HMRC, the police, Microsoft, or even a family member. These calls can be highly convincing: callers may already know your name, address, or partial account details (from public records or previous data breaches) to make themselves seem legitimate.",
           "Common vishing scripts: 'We've noticed suspicious activity on your account and need to verify your details'; 'This is HMRC — you have an outstanding tax bill and will be arrested if you don't pay immediately'; 'Your computer has a virus — we're from Microsoft and need remote access to fix it.' The last one (fake tech support) is particularly common and targets older people.",
@@ -534,6 +571,9 @@ export const MODULES = [
       {
         id: "s3-5",
         heading: "What To Do",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "What To Do",
         paragraphs: [
           "If you receive a suspicious message (email, text or call): Stop — don't click any links, don't provide any information. Think — does this make sense? Is the sender who they claim to be? Verify — contact the organisation directly using a number or address from their official website, not from the message.",
           "If you think you've already fallen for a phishing attack: change your passwords immediately (starting with your email account), enable 2FA on affected accounts, contact your bank if financial details were shared, report it to Action Fraud (actionfraud.police.uk), and report suspicious emails to report@phishing.gov.uk.",
@@ -683,6 +723,9 @@ export const MODULES = [
       {
         id: "s4-1",
         heading: "HTTPS and the Padlock",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "HTTPS and the Padlock",
         paragraphs: [
           "When you visit a website, the address bar shows either 'http://' or 'https://'. The 'S' stands for Secure — it means the connection between your browser and the website is encrypted. Nobody eavesdropping on your internet traffic (such as on a public Wi-Fi network) can read the content of your communications with the site.",
           "Modern browsers show a padlock icon (or similar) for HTTPS sites. However, there's an important caveat: HTTPS tells you the connection is encrypted, NOT that the website itself is trustworthy or legitimate. A phishing website can and often does use HTTPS. The padlock means 'your connection to this site is private', not 'this site is safe to use'.",
@@ -701,6 +744,9 @@ export const MODULES = [
       {
         id: "s4-2",
         heading: "Suspicious Websites and URLs",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Suspicious Websites and URLs",
         paragraphs: [
           "Attackers create websites designed to look like legitimate ones. They use several techniques to make fake URLs look convincing. Typosquatting registers domain names very similar to real ones — 'paypa1.com', 'amaz0n.co.uk', 'gooogle.com'. Subdomain tricks put a legitimate-looking name in the subdomain — 'paypal.com.scammer.net' looks like it might be PayPal but the actual domain is 'scammer.net'.",
           "When checking a URL, look at the core domain name (the bit before .com, .co.uk, .net etc.) very carefully. Ignore everything before it (subdomains) and everything after the first slash (the path). 'www.paypal.com/login' is fine. 'www.paypal.com.secure-verify.net/login' is a fake — the real domain here is 'secure-verify.net'.",
@@ -719,6 +765,9 @@ export const MODULES = [
       {
         id: "s4-3",
         heading: "Downloads and Software",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Downloads and Software",
         paragraphs: [
           "Malicious software often hides inside seemingly legitimate downloads. Games, apps, cracked software, browser extensions, and even PDF files can all carry malware. The safest rule: only download software from official sources — the developer's own website or official app stores (Apple App Store, Google Play, Microsoft Store).",
           "Be especially wary of: software advertised through pop-ups; cracked or 'free' versions of paid software (these almost always contain malware); browser extensions from unofficial sources; files sent via email or messaging apps from people you don't know well. A seemingly innocuous file name like 'invoice.pdf.exe' is actually an executable program — the '.exe' is the real extension that Windows hides by default.",
@@ -737,6 +786,9 @@ export const MODULES = [
       {
         id: "s4-4",
         heading: "Public Wi-Fi Risks",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Public Wi-Fi Risks",
         paragraphs: [
           "Public Wi-Fi networks — in cafes, libraries, shopping centres, hotels and schools — are convenient but come with risks. On an open (unencrypted) network, other users connected to the same network can potentially intercept your internet traffic. This is called a 'man-in-the-middle' attack.",
           "Attackers can also set up fake Wi-Fi hotspots with convincing names ('Starbucks Free WiFi', 'McDonalds Guest') that you connect to thinking it's legitimate. All your unencrypted traffic then passes through their device.",
@@ -760,6 +812,9 @@ export const MODULES = [
       {
         id: "s4-5",
         heading: "Browser Privacy — Cookies, Trackers and Incognito Mode",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Browser Privacy — Cookies, Trackers and Incognito Mode",
         paragraphs: [
           "Websites use cookies (small files stored in your browser) to remember you between visits. Some cookies are essential — they let you stay logged in, remember your shopping basket, or store your preferences. Others are tracking cookies used to follow you across different websites and build a profile of your interests for advertising.",
           "Browser extensions and third-party trackers can also monitor your browsing habits. Your browser's privacy settings let you block third-party cookies and trackers. Browsers like Firefox and Safari block many trackers by default. You can also use browser extensions like uBlock Origin (ad/tracker blocker) for additional protection.",
@@ -877,6 +932,9 @@ export const MODULES = [
       {
         id: "s5-1",
         heading: "What is Malware?",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "What is Malware?",
         paragraphs: [
           "Malware is short for 'malicious software' — any program or code designed to harm, disrupt, steal from, or gain unauthorised access to a computer system. It's an umbrella term covering many different types of threats, each with different methods and goals.",
           "Malware is big business. Cybercrime gangs operate like professional companies, with developers, support staff, and even customer service (for ransomware victims who pay). The global cost of cybercrime is estimated at trillions of pounds per year — more than the GDP of most countries.",
@@ -895,6 +953,9 @@ export const MODULES = [
       {
         id: "s5-2",
         heading: "Types of Malware",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Types of Malware",
         paragraphs: [
           "A virus is a program that attaches itself to legitimate files and spreads when those files are shared or run. Like a biological virus, it requires a 'host' — an infected file or program — to travel. Viruses can corrupt files, steal data, or cause other damage.",
           "A worm is similar to a virus but doesn't need a host file — it can spread independently across networks, copying itself from machine to machine without any human action required. Worms can clog entire networks and download other malware. A trojan (Trojan horse) appears to be legitimate software but contains hidden malicious code. You download what you think is a game or useful app, and it secretly installs backdoors or steals your data.",
@@ -915,6 +976,9 @@ export const MODULES = [
       {
         id: "s5-3",
         heading: "How Malware Spreads",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "How Malware Spreads",
         paragraphs: [
           "Malware needs to get onto your device somehow. The most common vectors are: email attachments (a classic — opening a malicious Word document, PDF or ZIP file); malicious links (clicking a link in an email or message that downloads malware); drive-by downloads (visiting a compromised or malicious website that silently installs malware without you clicking anything); and infected software downloads (the 'cracked game' that comes with a bonus you didn't ask for).",
           "Physical media is still a real risk. Finding a USB drive and plugging it in — especially one dropped in a car park or school corridor — is exactly how corporate networks have been compromised. Attackers leave infected USB drives in places where curious people will find them. This technique has a name: 'USB baiting'.",
@@ -933,6 +997,9 @@ export const MODULES = [
       {
         id: "s5-4",
         heading: "Staying Protected",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Staying Protected",
         paragraphs: [
           "Keep everything updated. This is arguably the single most important protection against malware. Software updates frequently include security patches that close vulnerabilities. Enable automatic updates on your operating system, browser, and apps — or check for updates regularly.",
           "Use reputable antivirus software. Windows 11 includes Windows Defender (Microsoft Defender Antivirus) built in, which is good enough for most users. On other platforms, consider reputable paid or free options. Antivirus is not a substitute for careful behaviour — it's a safety net, not a guarantee.",
@@ -1054,6 +1121,9 @@ export const MODULES = [
       {
         id: "s6-1",
         heading: "What is a Digital Footprint?",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "What is a Digital Footprint?",
         paragraphs: [
           "Every time you use the internet, you leave traces. Your digital footprint is the collection of data that exists online as a result of your activity. It includes everything you've posted, shared, liked, searched for, purchased, and signed up to — and much more that you may not have chosen to share.",
           "There are two types: your active footprint consists of information you deliberately post online — social media updates, comments, photos, emails, and online profiles. Your passive footprint is data collected about you without you directly providing it — websites recording your IP address, apps tracking your location, advertisers monitoring which articles you read and for how long.",
@@ -1072,6 +1142,9 @@ export const MODULES = [
       {
         id: "s6-2",
         heading: "Your Personal Data",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Your Personal Data",
         paragraphs: [
           "Personal data is any information that can identify you directly or indirectly — your name, email address, phone number, IP address, location data, photos, biometric data (fingerprints, face recognition), and even your browsing habits combined with other data. Under UK law, personal data is protected by the UK General Data Protection Regulation (UK GDPR).",
           "UK GDPR gives you important rights: the right to be informed about how your data is used; the right to access data held about you; the right to have your data corrected; the right to have your data deleted (the 'right to be forgotten'); and the right to object to your data being processed. These rights apply to most organisations that hold your data.",
@@ -1095,6 +1168,9 @@ export const MODULES = [
       {
         id: "s6-3",
         heading: "Social Media and Privacy",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Social Media and Privacy",
         paragraphs: [
           "Social media privacy settings are your first line of defence, but they have limitations. Most platforms default to sharing more than necessary — check your settings and change who can see your posts, your friends list, your location, and your profile information. Set posts to 'friends only' as a minimum. Regularly audit which apps have access to your social media accounts and remove ones you don't use.",
           "What NOT to share publicly: your home address or specific location; your school name and daily schedule; your mobile number or email address; passport or ID information; financial information; information about when you'll be away from home; your relationship status or family details that could be used to manipulate you.",
@@ -1113,6 +1189,9 @@ export const MODULES = [
       {
         id: "s6-4",
         heading: "Permanent Records and Consequences",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Permanent Records and Consequences",
         paragraphs: [
           "What you post online can have real-world consequences — sometimes years later. Universities and employers increasingly search for candidates online before offers are made. Content that seems funny or edgy at 14 might look very different at 18 when you're applying to sixth form, college, or a job. The internet has a long memory.",
           "Sharing inappropriate content about others — especially intimate images — can be illegal. In the UK, sharing intimate images without consent (commonly called 'revenge porn') carries up to two years in prison. Cyberbullying, harassment, and making threats online are also criminal offences. 'It's just the internet' is not a legal defence.",
@@ -1263,6 +1342,9 @@ export const MODULES = [
       {
         id: "s7-1",
         heading: "Signs You've Been Compromised",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Signs You've Been Compromised",
         paragraphs: [
           "Cyber incidents don't always announce themselves. Sometimes the first sign is obvious — you're locked out of your account, your friends receive strange messages from you, or your computer starts behaving strangely. But often, compromise is subtle and goes unnoticed for weeks or months.",
           "Signs that an account may have been compromised: you can't log in (attacker has changed your password); your contacts receive emails or messages you didn't send; you see emails in your Sent folder you didn't write; your account settings, profile picture, or linked email has changed; you receive login alerts from unexpected locations; or you notice purchases or posts you didn't make.",
@@ -1281,6 +1363,9 @@ export const MODULES = [
       {
         id: "s7-2",
         heading: "Immediate Steps",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Immediate Steps",
         paragraphs: [
           "If you believe an account has been compromised, act quickly but methodically. First: change the password, and do this from a different, trusted device if possible (in case your primary device is compromised). Use a strong, unique password you haven't used before. If you can't log in because the attacker has changed your password, use the 'Forgot Password' option — which is why protecting your email account is so critical.",
           "Second: check for reused passwords. If you've used the same password on multiple sites, change those accounts too — immediately. Third: enable 2FA on the affected account and any others where you haven't already. Fourth: check the account settings for any changes the attacker may have made — forwarding rules on email, linked devices, trusted apps, backup codes.",
@@ -1300,6 +1385,9 @@ export const MODULES = [
       {
         id: "s7-3",
         heading: "Who to Tell",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Who to Tell",
         paragraphs: [
           "You should not deal with a cyber incident alone, especially if you're under 18. Tell a parent or trusted adult as soon as you suspect something is wrong. They can help you work through the steps, contact organisations, and decide whether further action is needed. There's no shame in being targeted — these attacks are professionally designed to fool people.",
           "If financial information has been compromised (bank card details, online shopping accounts), your bank's fraud team needs to be contacted immediately. Banks have 24/7 fraud lines and can freeze cards and investigate transactions. Don't wait — time matters in financial fraud.",
@@ -1319,6 +1407,9 @@ export const MODULES = [
       {
         id: "s7-4",
         heading: "Digital Hygiene and Looking Forward",
+        video: "placeholder.mp4",
+        videoSub: "",
+        videoTitle: "Digital Hygiene and Looking Forward",
         paragraphs: [
           "Cybersecurity isn't a one-time action — it's an ongoing set of habits, just like personal hygiene. Good digital hygiene means regularly reviewing and maintaining your security: updating software and apps; checking account login history; reviewing which apps have access to your accounts; checking privacy settings; and backing up important data.",
           "Set yourself reminders every few months to check in: Have any of my passwords appeared in a data breach? (Check haveibeenpwned.com) Are my important accounts using 2FA? Are my social media privacy settings still appropriate? Are all my devices and apps up to date? Have I backed up my important photos and documents recently?",

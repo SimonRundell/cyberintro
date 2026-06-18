@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import InfoBox from '../components/InfoBox';
 import ExpandablePanel from '../components/ExpandablePanel';
+import VideoPlayer from '../components/VideoPlayer';
 import ThreatMatcher from '../components/exercises/ThreatMatcher';
 import PasswordStrength from '../components/exercises/PasswordStrength';
 import PhishingSpotter from '../components/exercises/PhishingSpotter';
@@ -26,6 +27,57 @@ const EXERCISE_MAP = {
   ThreatMatcher, PasswordStrength, PhishingSpotter,
   UrlChecker, MalwareSorter, SocialPost, ScenarioResponse
 };
+
+/**
+ * Plain paragraphs — used when a section has no video.
+ * @param {{ section: import('../data/courseData').Section }} props
+ */
+function SectionText({ section }) {
+  return (
+    <div className="space-y-3">
+      {section.paragraphs.map((p, i) => (
+        <p key={i} className="text-slate-600 leading-relaxed text-[15px]">{p}</p>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Video player followed by a "More info..." accordion containing the paragraphs.
+ * Used when a section supplies a video filename.
+ * @param {{ section: import('../data/courseData').Section }} props
+ */
+function SectionWithVideo({ section }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-4">
+      <VideoPlayer
+        src={section.video}
+        subtitles={section.videoSub}
+        title={section.videoTitle}
+      />
+      <div className="border border-slate-200 rounded-xl overflow-hidden">
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <span>📄</span>
+            <span>More info...</span>
+          </span>
+          <span className="text-slate-400 text-lg leading-none">{open ? '−' : '+'}</span>
+        </button>
+        {open && (
+          <div className="px-4 py-4 space-y-3 border-t border-slate-200">
+            {section.paragraphs.map((p, i) => (
+              <p key={i} className="text-slate-600 leading-relaxed text-[15px]">{p}</p>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Stateful quiz runner shown in the Quiz tab of a module.
@@ -182,12 +234,13 @@ const STEP_LABELS = ['📚 Learn', '🎯 Exercise', '❓ Quiz'];
  * @param {Object} props
  * @param {import('../data/courseData').Module} props.module - Module data to display
  * @param {import('../hooks/useProgress').ProgressState} props.progress - Current student progress
+ * @param {(moduleId: number) => void} props.onExerciseComplete - Called when the exercise is finished
  * @param {(moduleId: number, score: number, total: number) => void} props.onModuleComplete
  * @param {() => void} props.onGoHome
  * @param {boolean} props.isLast - True when this is the final module (affects post-completion routing)
  * @returns {JSX.Element}
  */
-export default function ModulePage({ module, progress, onModuleComplete, onGoHome, isLast }) {
+export default function ModulePage({ module, progress, onExerciseComplete, onModuleComplete, onGoHome, isLast }) {
   const [step, setStep] = useState('learn');
   const [learnDone, setLearnDone] = useState(false);
   const [exerciseDone, setExerciseDone] = useState(false);
@@ -247,14 +300,16 @@ export default function ModulePage({ module, progress, onModuleComplete, onGoHom
         {/* LEARN STEP */}
         {step === 'learn' && (
           <div className="space-y-8">
-            {module.sections.map((section, si) => (
+            {module.sections.map((section) => (
               <div key={section.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
                 <h2 className="text-xl font-bold text-slate-900 mb-4">{section.heading}</h2>
-                <div className="space-y-3">
-                  {section.paragraphs.map((p, pi) => (
-                    <p key={pi} className="text-slate-600 leading-relaxed text-[15px]">{p}</p>
-                  ))}
-                </div>
+
+                {section.video ? (
+                  <SectionWithVideo section={section} />
+                ) : (
+                  <SectionText section={section} />
+                )}
+
                 {section.keyPoints && (
                   <div className="mt-5 bg-slate-50 rounded-xl px-5 py-4">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Key points</p>
@@ -312,7 +367,11 @@ export default function ModulePage({ module, progress, onModuleComplete, onGoHom
             {ExerciseComp && (
               <ExerciseComp
                 data={module.exercise}
-                onComplete={() => { setExerciseDone(true); setStep('quiz'); }}
+                onComplete={() => {
+                  setExerciseDone(true);
+                  onExerciseComplete(module.id);
+                  setStep('quiz');
+                }}
               />
             )}
           </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useProgress } from './hooks/useProgress';
 import { MODULES } from './data/courseData';
 import Layout from './components/Layout';
@@ -7,13 +7,38 @@ import ModulePage from './pages/ModulePage';
 import CertificatePage from './pages/CertificatePage';
 import CMFloatAd from './cmFloatAd';
 
+/**
+ * Fetches /.config.json and renders the app once the config is available.
+ * Falls back to a sensible default if the fetch fails.
+ */
 export default function App() {
+  const [config, setConfig] = useState(null);
+
+  useEffect(() => {
+    fetch('/.config.json')
+      .then(r => r.json())
+      .then(setConfig)
+      .catch(() => setConfig({ apiBase: '/api' }));
+  }, []);
+
+  if (!config) return null;
+
+  return <AppInner config={config} />;
+}
+
+/**
+ * Main application shell. Receives the loaded config and manages all
+ * navigation state and progress logic.
+ *
+ * @param {{ config: { apiBase: string } }} props
+ */
+function AppInner({ config }) {
   const {
-    progress, status, apiError,
-    initialize, startCourse, setFullName, completeModule,
+    progress, status, apiError, lastAccessed,
+    initialize, proceed, startCourse, setFullName, completeExercise, completeModule,
     isModuleUnlocked, isModuleComplete, getNextIncompleteModule, allModulesComplete,
     logout,
-  } = useProgress();
+  } = useProgress(config.apiBase);
 
   const [view, setView] = useState('landing');
   const [currentModuleId, setCurrentModuleId] = useState(1);
@@ -22,7 +47,6 @@ export default function App() {
 
   const handleCodeSubmit = (code) => {
     initialize(code);
-    // status will update to 'ready' or 'error'; Landing re-renders automatically.
   };
 
   const handleStartCourse = () => {
@@ -72,7 +96,9 @@ export default function App() {
           progress={progress}
           status={status}
           apiError={apiError}
+          lastAccessed={lastAccessed}
           onCodeSubmit={handleCodeSubmit}
+          onProceed={proceed}
           onStartCourse={handleStartCourse}
           onContinue={handleContinue}
           onGoToModule={handleGoToModule}
@@ -105,6 +131,7 @@ export default function App() {
           key={currentModuleId}
           module={currentModule}
           progress={progress}
+          onExerciseComplete={completeExercise}
           onModuleComplete={handleModuleComplete}
           onGoHome={handleGoHome}
           isLast={currentModuleId === MODULES.length}
