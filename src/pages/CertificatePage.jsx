@@ -134,7 +134,7 @@ export default function CertificatePage({ progress, onGoHome }) {
               <ShieldIcon />
               <div className="text-white">
                 <div className="font-extrabold text-lg leading-tight">Cybersecurity Essentials</div>
-                <div className="text-blue-300 text-sm">Year 9 Course</div>
+                <div className="text-blue-300 text-sm">Computing Course</div>
               </div>
             </div>
             <CertSeal />
@@ -147,7 +147,7 @@ export default function CertificatePage({ progress, onGoHome }) {
             <p className="text-4xl font-extrabold text-slate-900 mt-2 mb-2" style={{ fontFamily: 'Georgia, serif', color: '#1e3a8a' }}>
               {fullName}
             </p>
-            <p className="text-slate-600 text-base">has successfully completed all seven modules of</p>
+            <p className="text-slate-600 text-base">has successfully completed all three modules of</p>
             <p className="text-2xl font-bold text-slate-800 mt-1">Cybersecurity Essentials</p>
             <p className="text-slate-500 text-sm">an introductory course in online safety, cyber threats, and digital privacy</p>
 

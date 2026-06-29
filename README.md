@@ -1,40 +1,88 @@
 # Cybersecurity Essentials
 
-> Version 0.1.2
+> Version 0.2.1
 
-An interactive, self-contained cybersecurity course for Year 9 students. Seven modules covering online safety, cyber threats, digital privacy and incident response — each with guided reading, an interactive exercise and a graded quiz. Students who pass all seven modules receive a printable certificate of completion.
+An interactive cybersecurity course for Further Education students. Three lesson-length modules covering online safety, cyber threats, digital privacy and incident response — each with guided reading, chained interactive exercises and a graded quiz. Students who pass all three modules receive a printable certificate of completion.
 
 ---
 
 ## Changelog
 
+### v0.2.1 — 2026-06-29
+
+#### Bug fixes
+
+- **Module state bleed between routes** — React was reusing the same `ModuleRoute` component instance when navigating between modules, causing state from the previous module (including `view='complete'`) to persist into the next. Fixed by adding `key` props to each route element, forcing a full remount on navigation.
+
+- **API calls silently failing on Vite dev server** — `public/.config.json` used a relative `apiBase` of `"/api"`. When the app runs on the Vite dev server (`localhost:5173`), relative URLs resolve to the dev server's own port rather than Laragon, so every load and save request failed without error. Changed to the full URL `http://localhost/api` so API calls reach Laragon regardless of which port the frontend is served from.
+
+- **Forced logout between modules** — navigating from a module completion screen to the next module now calls `logout()` before the route change. This clears `sessionStorage` so the next module always performs a fresh database load, preventing stale progress from a previous session from bypassing prerequisite checks.
+
+- **"Generate a different code" button missing on refresh** — the button was gated on `!studentCode`. If a browser session had a previous code stored, `useProgress` would restore it on mount and set `studentCode`, hiding the button and displaying the old code even though the student had not yet started. Fixed by removing the gate: the code display and generate button on the Module 1 entry screen now always use the locally generated `pendingCode`, which is generated fresh on each component mount. `useProgress` remains the sole owner of the session code.
+
+- **Bad `apiBase` in README example** — the installation guide showed `{ "apiBase": "/api" }`, which does not work with the Vite dev server. Updated to show the correct full-URL form.
+
+---
+
+### v0.2.0 — 2026-06-29
+
+This release restructures the course from seven self-directed modules into three lesson-length modules designed to be used one per lesson under teacher supervision. Access to each module is controlled by a shared link and a student-held code, preventing students from skipping ahead between lessons.
+
+#### Breaking changes
+
+- **Seven modules replaced by three.** The original seven topic areas have been reorganised into three longer modules. Course progress stored in the database from v0.1.x is incompatible with this release.
+
+#### New features
+
+- **Lesson-based module structure.** Content from the original seven modules has been combined into three lesson-sized units:
+
+  | New module | Title | Source content |
+  |---|---|---|
+  | 1 | Introduction to Cybersecurity | Original modules 1 (Threats) + 2 (Passwords & 2FA) |
+  | 2 | Attacks & Social Engineering | Original modules 3 (Phishing/Smishing/Vishing) + 5 (Malware) |
+  | 3 | Staying Safe Online | Original modules 6 (Digital Footprint) + 4 (Safe Browsing) + 7 (Incident Response) |
+
+- **Separate shareable links per module.** Each module has its own URL (`/#/module1`, `/#/module2`, `/#/module3`) delivered to students by the teacher at the start of the appropriate lesson. Navigating directly to a later module without a valid code is blocked.
+
+- **Auto-generated student code.** When a student lands on Module 1 for the first time, a random 6-digit numeric code is generated and displayed prominently on screen. Students write this into their booklet. The same code is required to access Modules 2 and 3 in subsequent lessons.
+
+- **Prerequisite enforcement.** Entering a code on the Module 2 or Module 3 entry screen checks the database record for that code. If the preceding module has not been passed, access is denied with a clear message. This prevents students from jumping ahead even if they obtain a later module's link early.
+
+- **Module completion screen.** After passing the quiz for Module 1 or Module 2, students see a dedicated completion screen that displays their code prominently — prompting them to record it before the lesson ends. Module 3 completion proceeds directly to the certificate.
+
+- **Chained exercises.** Each new module includes all interactive exercises from its constituent original modules, presented in sequence. Students must complete Exercise 1 before Exercise 2 becomes available, and must complete all exercises before the quiz tab unlocks. A progress bar above the exercise panel shows which exercise they are on.
+
+- **Hash-based routing via React Router.** Navigation now uses `HashRouter` from `react-router-dom`, giving each module a stable URL (`/#/module1` etc.) that works with any static web host or local file server without additional server configuration.
+
+- **Raised pass mark.** The quiz pass mark has been raised from 60% to **5 out of 6 (83%)**. Each module quiz contains 6 questions selected from the original question pools for the constituent topic areas.
+
+#### Removed
+
+- **Embedded video player.** The `VideoPlayer` component and all `video`, `videoSub`, and `videoTitle` fields have been removed from course content. Videos are now used as teacher-delivered input at the start of each lesson rather than embedded in the student-facing material.
+
+- **Module overview landing page.** The original landing page showing all seven module cards has been replaced by per-module entry screens.
+
+---
+
 ### v0.1.2 — 2026-06-18
 
 #### New features
 
-- **Video player** — new `VideoPlayer` component (`src/components/VideoPlayer.jsx`) renders an inline HTML5 player per learning section. The player is visible immediately but does not autoplay; the student must click to start. SRT subtitle files are supported via a `<track>` element. Chrome and Firefox accept SRT directly; convert to WebVTT (`.vtt`) for Safari/Edge if needed.
+- **Video player** — new `VideoPlayer` component renders an inline HTML5 player per learning section. SRT subtitle files are supported via a `<track>` element.
 
-- **Section layout with video** — when a section in `courseData.js` defines a `video` field, the player is shown at the top of that section and the reading paragraphs are moved into a collapsible "More info..." accordion beneath it. Key points, info boxes, and Dig Deeper panels remain visible alongside the player. Sections without a `video` field are unaffected.
+- **Section layout with video** — when a section defines a `video` field, the player appears at the top and the reading paragraphs collapse into a "More info..." accordion beneath it.
 
-- **`courseData.js` — video fields added to `Section` typedef** — sections now support three optional fields: `video` (MP4 filename in `public/video/`), `videoSub` (matching SRT filename), and `videoTitle` (caption displayed above the player). Module 1 sections include placeholder filenames as implementation examples.
+- **Anonymous progress tracking via PHP/MySQL backend** — student codes are created automatically on first use; no pre-seeding required. Progress survives clearing the browser cache.
 
-  > **Note for implementers:** Video files are not included in this repository and must be recorded, commissioned, or sourced independently. Place MP4 files (and optional SRT subtitles) in `public/video/` and reference them by filename in `courseData.js`.
-
-- **Anonymous progress tracking via PHP/MySQL backend** — student codes are now created automatically on first use; no pre-seeding of codes is required. The architecture has moved from localStorage to a PHP REST API backed by MySQL. Progress survives clearing the browser cache.
-
-- **Returning student confirmation screen** — when a previously seen code is re-entered, the student is shown a summary (their code, their current module, and the date/time of last access) and can choose to proceed or enter a different code.
-
-- **Progress saved at exercise and quiz completion** — exercise completion now records an `exerciseDone` flag per module in the database in addition to the existing save triggered by passing the quiz.
+- **Returning student confirmation screen** — a returning code shows the student's current module and last-access timestamp before continuing.
 
 - **Runtime config** — `public/.config.json` is fetched at startup so the API base URL can be changed per deployment without rebuilding.
 
 #### Fixes
 
-- **`save.php` — HTTP 500 on every save** — two bugs fixed: a parameter-order mismatch in the prepared statement (progress JSON was being passed as the primary key), and use of the `VALUES()` function in `ON DUPLICATE KEY UPDATE` which is deprecated and removed in newer MySQL/MariaDB versions. Replaced with `INSERT IGNORE` + plain `UPDATE`.
-
-- **`save.php` — ISO 8601 datetime rejected by MySQL** — JavaScript's `new Date().toISOString()` produces a format (`2026-06-18T16:52:31.433Z`) that MySQL `DATETIME` columns reject. `save.php` now converts the value with `date('Y-m-d H:i:s', strtotime(...))` before writing.
-
-- **`completeModule` — lost `exerciseDone` flag** — the module state update was overwriting the whole module object rather than spreading existing fields, discarding the `exerciseDone` flag set earlier in the session. Fixed to spread `...p.modules[moduleId]` before applying quiz results.
+- `save.php` — fixed HTTP 500 caused by parameter-order mismatch in the prepared statement and use of the deprecated `VALUES()` function in `ON DUPLICATE KEY UPDATE`.
+- `save.php` — JavaScript ISO 8601 datetime format rejected by MySQL; now converted with `strtotime()` before writing.
+- `completeModule` — fixed loss of `exerciseDone` flag caused by overwriting the module object instead of spreading it.
 
 ---
 
@@ -42,37 +90,34 @@ An interactive, self-contained cybersecurity course for Year 9 students. Seven m
 
 #### Bug fixes
 
-- **Module navigation** (`App.jsx`) — "Complete Module & Continue" at the end of each quiz now correctly navigates to the next module's *Learn* tab. Previously, because `ModulePage` had no `key` prop, React reused the same component instance and the internal `step` state remained on `'quiz'`, opening the new module's quiz directly. Fixed by adding `key={currentModuleId}` to force a clean mount on every module change.
-
-- **Password Strength exercise** (`PasswordStrength.jsx`) — Two fixes:
-  - The example passphrase `coffee-purple-dragon-lamp` only scored **Good** (no uppercase or digits), so `foundStrong` was never set and the completion button never appeared. Replaced with `Coffee-Purple-Dragon-123` which scores **Strong**.
-  - The two-step completion flow (first button set internal `done` state; a second screen then called `onComplete`) created a dead-end if the intermediate screen was missed. Simplified to a single button that calls `onComplete` directly.
+- **Module navigation** — "Complete Module & Continue" now correctly navigates to the next module's Learn tab. Fixed by adding `key={currentModuleId}` to `ModulePage` to force a clean mount on every module change.
+- **PasswordStrength exercise** — example passphrase now scores "Strong" so the completion button appears. Simplified from a two-step to a single-step completion flow.
 
 #### Improvements
 
-- **PhishingSpotter** (`PhishingSpotter.jsx` · `courseData.js`) — Three *decoy* elements added to the fake email: the send time, the body paragraph mentioning account suspension, and the "Security Team" sign-off. Clicking a decoy shows an amber "⚠️ Not quite —" panel explaining why it is not a genuine red flag, without counting toward the score. Also removed the dashed amber underline that pre-marked all issue elements on load, which was a significant giveaway.
-
-- **MalwareSorter** (`MalwareSorter.jsx`) — Answer options for each description card are now independently shuffled on mount using Fisher-Yates, so the correct answer no longer always appears in the same position across all five cards.
-
-- **SocialPost** (`SocialPost.jsx` · `courseData.js`) — The fake social-media post has been extended with three additional *decoy* segments: school year group ("Year 11 is SO exhausting"), a TV show preference, and an upcoming birthday. Each decoy shows the same amber corrective feedback pattern as PhishingSpotter when clicked. Also removed the dashed amber underline giveaway inherited from the original component.
+- **PhishingSpotter** — three decoy elements added; dashed amber underline giveaway removed.
+- **MalwareSorter** — answer options independently shuffled per card on mount.
+- **SocialPost** — three decoy segments added; dashed amber underline giveaway removed.
 
 ---
 
 ## Features
 
-- **7 sequential modules** — threat landscape · passwords & 2FA · phishing/smishing/vishing · safe browsing · malware · digital footprint · incident response
-- **Gated progression** — every module quiz must be passed (≥ 60%) before the next unlocks
-- **Unique interactive exercise per module** — matching game, live password strength meter, phishing-email spotter, URL classifier, malware sorter, social-post review, scenario walkthrough
+- **3 lesson-length modules** — each designed to fit a 30-minute student activity slot
+- **Separate lesson links** — teacher shares `/#/module1`, `/#/module2`, `/#/module3` at the start of each lesson
+- **Student code system** — a 6-digit code generated at Module 1 is carried through all three lessons; the database record is keyed to it
+- **Gated progression** — each module quiz must be passed (5/6, 83%) before the next lesson's module can be accessed
+- **Chained interactive exercises** — two exercises per module (three in Module 3), completed in sequence before the quiz unlocks
 - **Question-by-question quiz feedback** — correct/incorrect explanation shown immediately; unlimited retries
 - **Printable/PDF certificate** — records student name, completion date, per-module scores and overall percentage
-- **Persistent progress** — saved to `localStorage`; students can close the browser and resume where they left off
-- **No backend required** — fully static; works from `file://` or any web host; no accounts, no API keys
+- **Persistent progress** — saved to MySQL via PHP REST API; students can return to a module and continue mid-session
 
 ---
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later (includes npm)
+- [Node.js](https://nodejs.org/) 18 or later
+- A web server running PHP 7.4+ with MySQL/MariaDB for the progress API
 
 ---
 
@@ -83,15 +128,39 @@ cd cyber-intro
 npm install
 ```
 
+Configure the API base URL by editing `public/.config.json`. Use the full URL so API calls reach your PHP server regardless of which port the frontend is served from:
+
+```json
+{ "apiBase": "http://localhost/api" }
+```
+
+Change the host and path to match your production server when deploying.
+
+Run `api/schema.sql` against your MySQL database to create the `students` table, then update the credentials in `api/db.php`.
+
 ---
 
 ## Running
 
 | Command | Effect |
-| ------- | ------ |
+|---|---|
 | `npm run dev` | Development server at `http://localhost:5173` with hot-module reload |
-| `npm run build` | Production build → `dist/` |
+| `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview the production build locally |
+
+---
+
+## Module Links
+
+Each lesson has its own entry URL. Share the appropriate link at the start of each lesson:
+
+| Lesson | URL |
+|---|---|
+| Lesson 1 | `https://your-domain.example/#/module1` |
+| Lesson 2 | `https://your-domain.example/#/module2` |
+| Lesson 3 | `https://your-domain.example/#/module3` |
+
+Students must enter their 6-digit code (from their booklet) to access Modules 2 and 3. The database is checked to confirm the preceding module was passed before access is granted.
 
 ---
 
@@ -100,32 +169,36 @@ npm install
 ```text
 cyber-intro/
 ├── public/
+│   └── .config.json                # Runtime API base URL
+├── api/
+│   ├── schema.sql                  # MySQL table definition
+│   ├── load.php                    # GET  /api/load.php?code= — fetch or create student record
+│   ├── save.php                    # POST /api/save.php       — upsert progress JSON
+│   ├── db.php                      # PDO connection
+│   └── .htaccess                   # Apache routing
 ├── src/
 │   ├── data/
 │   │   └── courseData.js           # All module content, exercises and quiz questions
 │   ├── hooks/
-│   │   └── useProgress.js          # localStorage progress management hook
+│   │   └── useProgress.js          # Progress state, API sync, code generation
 │   ├── components/
-│   │   ├── Layout.jsx              # App shell: sticky header, footer, overall progress bar
+│   │   ├── Layout.jsx              # Sticky header and footer shown during a module
 │   │   ├── InfoBox.jsx             # Tip / Warning / Fact callout box
-│   │   ├── ExpandablePanel.jsx     # "Dig Deeper" collapsible section
+│   │   ├── ExpandablePanel.jsx     # "Dig Deeper" collapsible panel
 │   │   └── exercises/
-│   │       ├── ThreatMatcher.jsx   # Module 1 — click-to-match threats and descriptions
-│   │       ├── PasswordStrength.jsx # Module 2 — live password strength meter
-│   │       ├── PhishingSpotter.jsx  # Module 3 — click red flags in a fake email
-│   │       ├── UrlChecker.jsx      # Module 4 — safe/suspicious URL classifier
-│   │       ├── MalwareSorter.jsx   # Module 5 — identify malware type from description
-│   │       ├── SocialPost.jsx      # Module 6 — spot overshares in a fake social post
-│   │       └── ScenarioResponse.jsx # Module 7 — step-through incident-response scenario
+│   │       ├── ThreatMatcher.jsx   # Click-to-match threats and descriptions
+│   │       ├── PasswordStrength.jsx # Live password strength meter
+│   │       ├── PhishingSpotter.jsx  # Click red flags in a fake email
+│   │       ├── UrlChecker.jsx      # Safe/suspicious URL classifier
+│   │       ├── MalwareSorter.jsx   # Identify malware type from description
+│   │       ├── SocialPost.jsx      # Spot overshares in a fake social post
+│   │       └── ScenarioResponse.jsx # Step-through incident-response scenario
 │   ├── pages/
-│   │   ├── Landing.jsx             # Home page / module overview
 │   │   ├── ModulePage.jsx          # Three-tab module view (Learn / Exercise / Quiz)
 │   │   └── CertificatePage.jsx     # Completion certificate with print / PDF export
-│   ├── App.jsx                     # Root component — view routing via useState
+│   ├── App.jsx                     # Root — HashRouter, per-module routes, entry screens
 │   ├── main.jsx                    # React entry point
 │   └── index.css                   # Tailwind directives + print CSS
-├── .claude/
-│   └── launch.json                 # Preview server config for Claude Code
 ├── index.html
 ├── tailwind.config.js
 ├── postcss.config.js
@@ -136,57 +209,58 @@ cyber-intro/
 
 ## Architecture
 
-### Navigation
+### Routing
 
-Navigation is managed by a single `view` state string in `App.jsx` (`'landing'` | `'module'` | `'certificate'`). React Router is intentionally omitted so the built app runs correctly from `file://` URLs without needing a server to handle client-side routing.
+Navigation uses `HashRouter` from `react-router-dom`. Hash-based routes (`/#/module1` etc.) work with any static file server and require no server-side configuration. Navigating to `/` redirects to `/#/module1`.
 
-### Progress & Persistence
+### Module Entry Flow
 
-All student progress is written to `localStorage` under the key `cyberEssentialsProgress`. No data leaves the device. The `useProgress` hook exposes typed helpers for reading and mutating progress, and syncs to `localStorage` automatically on every state change via a `useEffect`.
+**Module 1**
 
-**localStorage schema:**
+1. On mount, a 6-digit code is generated and the student's record is created in the database immediately.
+2. The code is displayed prominently: "Write this in your booklet now."
+3. The student clicks "Start Module 1" to begin. Their `startDate` is recorded.
+4. On returning (same browser session), the code is restored from `sessionStorage` and the student continues where they left off.
 
-```json
-{
-  "firstName": "Alex",
-  "fullName": "Alex Johnson",
-  "startDate": "2025-09-01T09:00:00.000Z",
-  "modules": {
-    "1": { "completed": true,  "quizScore": 5, "quizTotal": 5, "passed": true },
-    "2": { "completed": false, "quizScore": 3, "quizTotal": 6, "passed": false },
-    "3": { "completed": false, "quizScore": null, "quizTotal": null, "passed": false }
-  }
-}
-```
+**Modules 2 and 3**
 
-### Module Gating
+1. The student enters their 6-digit code from their booklet.
+2. The database record is fetched and the preceding module's `passed` flag is checked.
+3. If the preceding module was not passed, access is denied with an explanatory message.
+4. If it was passed, the student proceeds directly to the module content.
 
-Within a module, tabs are revealed progressively:
+### Exercise Chaining
 
-1. **Learn** — always accessible once the module is unlocked
-2. **Exercise** — unlocked when the student clicks "I've read this" at the bottom of the Learn tab
-3. **Quiz** — unlocked when the exercise calls `onComplete()`
-
-A module itself is unlocked only if the previous module's `passed` flag is `true`. Module 1 is always unlocked.
+Each module defines an `exercises` array. Within the Exercise tab, exercises are presented one at a time in order. Completing an exercise advances to the next one; completing the last exercise unlocks the Quiz tab.
 
 ### Pass Mark
 
-The pass mark is **60%**, enforced in `useProgress.completeModule`. Students may retry a failed quiz without limit; the content and exercise tabs remain accessible for review between attempts.
+The pass mark is **5 out of 6 (83%)**, enforced in `useProgress.completeModule`. Students may retry a failed quiz without limit.
 
-### Certificate
+### Progress Schema
 
-The certificate is a styled React component rendered inside a print-region `div` (`id="certificate-print"`). The `@media print` CSS rule in `index.css` hides everything else and positions the certificate to fill the page. Students click **Print / Save as PDF** and choose "Save as PDF" in the browser's print dialogue — no JavaScript PDF library is required.
+Progress is stored as JSON in the `students` MySQL table:
+
+```json
+{
+  "startDate": "2026-06-29T09:00:00.000Z",
+  "modules": {
+    "1": { "exerciseDone": true, "completed": true, "quizScore": 6, "quizTotal": 6, "passed": true },
+    "2": { "exerciseDone": false, "completed": false, "quizScore": null, "quizTotal": null, "passed": false },
+    "3": { "exerciseDone": false, "completed": false, "quizScore": null, "quizTotal": null, "passed": false }
+  }
+}
+```
 
 ---
 
 ## Editing Content
 
-All course content lives in **`src/data/courseData.js`** as the exported `MODULES` array. Each element follows the `Module` typedef documented at the top of that file.
+All course content lives in **`src/data/courseData.js`** as the exported `MODULES` array.
 
 ### Modifying a quiz question
 
 ```js
-// Inside the relevant module's quiz array:
 {
   id: 3,
   question: "Your revised question text?",
@@ -196,19 +270,18 @@ All course content lives in **`src/data/courseData.js`** as the exported `MODULE
 }
 ```
 
-### Adding a new content section
+### Adding a content section
 
 ```js
-// Inside the relevant module's sections array:
 {
-  id: "s2-5",                          // must be unique across all sections
+  id: "m1-s8",                          // must be unique across all sections
   heading: "New Section Title",
   paragraphs: ["Paragraph one.", "Paragraph two."],
   keyPoints: ["Point A", "Point B"],
-  infoBox: { type: "tip", content: "Optional callout text." },  // optional
-  deeperLearning: {                    // optional expandable panel
+  infoBox: { type: "tip", content: "Optional callout text." },
+  deeperLearning: {
     title: "Panel heading",
-    content: "Extended explanation for curious students.",
+    content: "Extended explanation.",
     link: "https://example.com"
   }
 }
@@ -219,52 +292,53 @@ All course content lives in **`src/data/courseData.js`** as the exported `MODULE
 In `src/hooks/useProgress.js`, update the threshold in `completeModule`:
 
 ```js
-const passed = (score / total) >= 0.6;   // change 0.6 for a different pass mark
+const passed = score / total >= 5 / 6;   // change to e.g. 0.6 for 60%
 ```
+
+Also update the text in `ModulePage.jsx` where the pass requirement is displayed to students.
 
 ### Adding a new exercise type
 
-1. Create `src/components/exercises/MyExercise.jsx`. It must accept `{ data, onComplete }` props and call `onComplete()` when the student has finished.
-2. Set the component name as a string in the module's `exercise.type` field in `courseData.js`.
-3. Import the component in `ModulePage.jsx` and add it to the `EXERCISE_MAP` object.
+1. Create `src/components/exercises/MyExercise.jsx`. It must accept `{ data, onComplete }` props and call `onComplete()` when the student finishes.
+2. Import it in `ModulePage.jsx` and add it to the `EXERCISE_MAP` object.
+3. Add an entry to the relevant module's `exercises` array in `courseData.js`.
 
 ---
 
 ## Deployment
 
-The production output in `dist/` is a standard static site with no server-side requirements.
-
 ```bash
 npm run build
 ```
 
-| Method | Notes |
-| ------ | ----- |
-| **Web server** (Apache, nginx, Caddy) | Copy `dist/` to the document root |
-| **GitHub Pages / Netlify / Vercel** | Drop the `dist/` folder or connect the repo |
-| **Local file** | Open `dist/index.html` directly in any modern browser |
-| **USB / shared drive** | Copy `dist/` — works offline except for Unsplash hero images |
+Copy `dist/` to your web server. The PHP API files in `api/` must be served from the same domain (or configure CORS in `api/config.php`).
 
-> **Images:** Module hero images are fetched from [Unsplash](https://unsplash.com/) over CDN. If the network is unavailable, the CSS gradient fallback defined on each module in `courseData.js` is displayed automatically.
+| Method | Notes |
+|---|---|
+| **Apache** | Copy `dist/` to document root; `api/.htaccess` handles routing |
+| **nginx** | Add a `location /api/` block proxying to PHP-FPM |
+| **GitHub Pages / Netlify** | Frontend only — no PHP support; progress will not persist |
+
+> **Images:** Module hero images are fetched from [Unsplash](https://unsplash.com/) over CDN. The CSS gradient defined per module in `courseData.js` is shown as a fallback when offline.
 
 ---
 
 ## Tech Stack
 
 | Tool | Version | Purpose |
-| ---- | ------- | ------- |
-| [React](https://react.dev/) | 18 | UI component model |
-| [Vite](https://vitejs.dev/) | 4 | Build tool and dev server |
+|---|---|---|
+| [React](https://react.dev/) | 19 | UI components |
+| [React Router](https://reactrouter.com/) | 7 | Hash-based client routing |
+| [Vite](https://vitejs.dev/) | 8 | Build tool and dev server |
 | [Tailwind CSS](https://tailwindcss.com/) | 3 | Utility-first styling |
-| JavaScript | ES2022 | No TypeScript dependency |
+| [Axios](https://axios-http.com/) | 1 | HTTP client for the PHP API |
+| PHP | 7.4+ | REST API backend |
+| MySQL / MariaDB | — | Progress persistence |
 
 ---
 
-## Resetting a Student's Progress
+## Licence
 
-Students can reset their own progress by clicking **"Start over with a different name"** on the landing page (visible only when prior progress exists). To reset from the browser console:
+Released under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-```js
-localStorage.removeItem('cyberEssentialsProgress');
-location.reload();
-```
+You are free to share and adapt this material for non-commercial educational purposes, provided you give appropriate credit and distribute any adaptations under the same licence.

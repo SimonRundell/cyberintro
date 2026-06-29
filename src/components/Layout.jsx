@@ -43,7 +43,7 @@ export default function Layout({ children, progress, onGoHome, currentModuleId }
             <ShieldIcon />
             <div className="hidden sm:block text-left">
               <div className="font-bold text-sm leading-tight">Cybersecurity Essentials</div>
-              <div className="text-xs text-slate-400">Year 9 Course</div>
+              <div className="text-xs text-slate-400">Computing Course</div>
             </div>
           </button>
 

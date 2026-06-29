@@ -1,15 +1,14 @@
 /**
  * @file ModulePage.jsx
- * Three-tab view for a single course module: Learn → Exercise → Quiz.
+ * Three-tab view for a single course module: Learn → Exercise(s) → Quiz.
  * Tabs are gated: Exercise unlocks after the Learn tab is dismissed;
- * Quiz unlocks after the exercise calls its onComplete callback.
+ * Quiz unlocks after all exercises in the chain call their onComplete callback.
  * Also contains the QuizStep sub-component which manages per-question state.
  */
 
 import { useState } from 'react';
 import InfoBox from '../components/InfoBox';
 import ExpandablePanel from '../components/ExpandablePanel';
-import VideoPlayer from '../components/VideoPlayer';
 import ThreatMatcher from '../components/exercises/ThreatMatcher';
 import PasswordStrength from '../components/exercises/PasswordStrength';
 import PhishingSpotter from '../components/exercises/PhishingSpotter';
@@ -20,7 +19,6 @@ import ScenarioResponse from '../components/exercises/ScenarioResponse';
 
 /**
  * Maps exercise `type` strings from courseData to their React components.
- * Add new exercise types here alongside creating the component file.
  * @type {Object.<string, React.ComponentType<{data: object, onComplete: Function}>>}
  */
 const EXERCISE_MAP = {
@@ -29,7 +27,7 @@ const EXERCISE_MAP = {
 };
 
 /**
- * Plain paragraphs — used when a section has no video.
+ * Plain paragraph text for a section.
  * @param {{ section: import('../data/courseData').Section }} props
  */
 function SectionText({ section }) {
@@ -43,52 +41,13 @@ function SectionText({ section }) {
 }
 
 /**
- * Video player followed by a "More info..." accordion containing the paragraphs.
- * Used when a section supplies a video filename.
- * @param {{ section: import('../data/courseData').Section }} props
- */
-function SectionWithVideo({ section }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="space-y-4">
-      <VideoPlayer
-        src={section.video}
-        subtitles={section.videoSub}
-        title={section.videoTitle}
-      />
-      <div className="border border-slate-200 rounded-xl overflow-hidden">
-        <button
-          onClick={() => setOpen(o => !o)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
-        >
-          <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-            <span>📄</span>
-            <span>More info...</span>
-          </span>
-          <span className="text-slate-400 text-lg leading-none">{open ? '−' : '+'}</span>
-        </button>
-        {open && (
-          <div className="px-4 py-4 space-y-3 border-t border-slate-200">
-            {section.paragraphs.map((p, i) => (
-              <p key={i} className="text-slate-600 leading-relaxed text-[15px]">{p}</p>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Stateful quiz runner shown in the Quiz tab of a module.
+ * Stateful quiz runner shown in the Quiz tab.
  * Presents questions one at a time with immediate feedback.
- * On completion, renders a pass/fail result screen; failing students may retry
- * with the question counter and score reset.
+ * Pass mark is 5/6 (83%). Students may retry unlimited times.
  *
  * @param {Object} props
- * @param {import('../data/courseData').Module} props.module - The current module (provides quiz array)
- * @param {(score: number, total: number) => void} props.onComplete - Called when the student passes
- * @returns {JSX.Element}
+ * @param {import('../data/courseData').Module} props.module
+ * @param {(score: number, total: number) => void} props.onComplete
  */
 function QuizStep({ module, onComplete }) {
   const [qIndex, setQIndex] = useState(0);
@@ -99,13 +58,19 @@ function QuizStep({ module, onComplete }) {
 
   const questions = module.quiz;
   const current = questions[qIndex];
-  const passed = (score / questions.length) >= 0.6;
+  const passThreshold = Math.ceil(questions.length * 5 / 6); // 5 out of 6
+  const passed = score >= passThreshold;
 
   const handleAnswer = (i) => {
     if (chosen !== null) return;
     setChosen(i);
     if (i === current.correct) setScore(s => s + 1);
-    else setWrongAnswers(w => [...w, { question: current.question, chosen: current.options[i], correct: current.options[current.correct], explanation: current.explanation }]);
+    else setWrongAnswers(w => [...w, {
+      question: current.question,
+      chosen: current.options[i],
+      correct: current.options[current.correct],
+      explanation: current.explanation
+    }]);
   };
 
   const handleNext = () => {
@@ -126,7 +91,7 @@ function QuizStep({ module, onComplete }) {
           <div className="text-5xl mb-3">{passed ? '🎉' : '📚'}</div>
           <p className={`text-3xl font-extrabold mb-1 ${passed ? 'text-emerald-700' : 'text-red-600'}`}>{pct}%</p>
           <p className={`font-semibold ${passed ? 'text-emerald-700' : 'text-red-600'}`}>
-            {score}/{questions.length} correct — {passed ? 'Passed!' : `${60 - pct}% short of the 60% pass mark`}
+            {score}/{questions.length} correct — {passed ? 'Passed!' : `Need ${passThreshold}/${questions.length} to pass`}
           </p>
           {passed && <p className="text-sm text-emerald-600 mt-2">Module complete! Well done.</p>}
         </div>
@@ -147,7 +112,7 @@ function QuizStep({ module, onComplete }) {
 
         {passed ? (
           <button onClick={() => onComplete(score, questions.length)} className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors text-base">
-            Complete Module & Continue →
+            Complete Module →
           </button>
         ) : (
           <button onClick={handleRetry} className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors text-base">
@@ -164,7 +129,7 @@ function QuizStep({ module, onComplete }) {
       <div className="flex items-center gap-3">
         <span className="text-sm text-slate-500">Question {qIndex + 1} of {questions.length}</span>
         <div className="flex-1 bg-slate-200 rounded-full h-2">
-          <div className="bg-blue-500 h-2 rounded-full transition-all" style={{ width: `${((qIndex) / questions.length) * 100}%` }} />
+          <div className="bg-blue-500 h-2 rounded-full transition-all" style={{ width: `${(qIndex / questions.length) * 100}%` }} />
         </div>
       </div>
 
@@ -226,27 +191,34 @@ const STEP_LABELS = ['📚 Learn', '🎯 Exercise', '❓ Quiz'];
 
 /**
  * Full module view with three gated tabs: Learn, Exercise and Quiz.
- *
- * Tab gating:
- * - Exercise unlocks when the student clicks "I've read this" on the Learn tab.
- * - Quiz unlocks when the exercise component calls `onComplete`.
+ * The Exercise tab chains through all exercises in module.exercises sequentially.
  *
  * @param {Object} props
- * @param {import('../data/courseData').Module} props.module - Module data to display
- * @param {import('../hooks/useProgress').ProgressState} props.progress - Current student progress
- * @param {(moduleId: number) => void} props.onExerciseComplete - Called when the exercise is finished
+ * @param {import('../data/courseData').Module} props.module
+ * @param {import('../hooks/useProgress').ProgressState} props.progress
+ * @param {(moduleId: number) => void} props.onExerciseComplete
  * @param {(moduleId: number, score: number, total: number) => void} props.onModuleComplete
  * @param {() => void} props.onGoHome
- * @param {boolean} props.isLast - True when this is the final module (affects post-completion routing)
- * @returns {JSX.Element}
  */
-export default function ModulePage({ module, progress, onExerciseComplete, onModuleComplete, onGoHome, isLast }) {
+export default function ModulePage({ module, progress, onExerciseComplete, onModuleComplete, onGoHome }) {
   const [step, setStep] = useState('learn');
   const [learnDone, setLearnDone] = useState(false);
+  const [exerciseIndex, setExerciseIndex] = useState(0);
   const [exerciseDone, setExerciseDone] = useState(false);
 
-  const currentStepIndex = STEPS.indexOf(step);
-  const ExerciseComp = EXERCISE_MAP[module.exercise.type];
+  const exercises = module.exercises;
+  const currentExercise = exercises[exerciseIndex];
+  const ExerciseComp = EXERCISE_MAP[currentExercise?.type];
+
+  const handleSingleExerciseComplete = () => {
+    if (exerciseIndex + 1 < exercises.length) {
+      setExerciseIndex(i => i + 1);
+    } else {
+      setExerciseDone(true);
+      onExerciseComplete(module.id);
+      setStep('quiz');
+    }
+  };
 
   const handleModuleComplete = (score, total) => {
     onModuleComplete(module.id, score, total);
@@ -263,7 +235,7 @@ export default function ModulePage({ module, progress, onExerciseComplete, onMod
         <div className="relative h-full flex flex-col justify-end px-6 py-6 max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-3xl">{module.icon}</span>
-            <span className="text-white/60 text-sm font-medium">Module {module.id} of 7</span>
+            <span className="text-white/60 text-sm font-medium">Module {module.id} of 3</span>
             <span className="ml-auto text-white/60 text-sm">⏱ {module.duration}</span>
           </div>
           <h1 className="text-white text-2xl sm:text-3xl font-extrabold leading-tight">{module.title}</h1>
@@ -303,13 +275,7 @@ export default function ModulePage({ module, progress, onExerciseComplete, onMod
             {module.sections.map((section) => (
               <div key={section.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
                 <h2 className="text-xl font-bold text-slate-900 mb-4">{section.heading}</h2>
-
-                {section.video ? (
-                  <SectionWithVideo section={section} />
-                ) : (
-                  <SectionText section={section} />
-                )}
-
+                <SectionText section={section} />
                 {section.keyPoints && (
                   <div className="mt-5 bg-slate-50 rounded-xl px-5 py-4">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Key points</p>
@@ -359,19 +325,28 @@ export default function ModulePage({ module, progress, onExerciseComplete, onMod
         {/* EXERCISE STEP */}
         {step === 'exercise' && (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
+            {exercises.length > 1 && (
+              <div className="mb-4 flex items-center gap-2">
+                {exercises.map((_, i) => (
+                  <div
+                    key={i}
+                    className={`h-2 flex-1 rounded-full transition-colors ${i < exerciseIndex ? 'bg-emerald-500' : i === exerciseIndex ? 'bg-blue-500' : 'bg-slate-200'}`}
+                  />
+                ))}
+                <span className="text-xs text-slate-500 whitespace-nowrap ml-2">
+                  {exerciseIndex + 1} of {exercises.length}
+                </span>
+              </div>
+            )}
             <div className="mb-6">
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Interactive Exercise</span>
-              <h2 className="text-xl font-bold text-slate-900 mt-1">{module.exercise.title}</h2>
-              <p className="text-slate-500 text-sm mt-1">{module.exercise.description}</p>
+              <h2 className="text-xl font-bold text-slate-900 mt-1">{currentExercise.title}</h2>
+              <p className="text-slate-500 text-sm mt-1">{currentExercise.description}</p>
             </div>
             {ExerciseComp && (
               <ExerciseComp
-                data={module.exercise}
-                onComplete={() => {
-                  setExerciseDone(true);
-                  onExerciseComplete(module.id);
-                  setStep('quiz');
-                }}
+                data={currentExercise}
+                onComplete={handleSingleExerciseComplete}
               />
             )}
           </div>
@@ -383,7 +358,9 @@ export default function ModulePage({ module, progress, onExerciseComplete, onMod
             <div className="mb-6">
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Module Quiz</span>
               <h2 className="text-xl font-bold text-slate-900 mt-1">Test Your Knowledge</h2>
-              <p className="text-slate-500 text-sm mt-1">Answer all {module.quiz.length} questions. You need 60% to pass. You can retry as many times as you like.</p>
+              <p className="text-slate-500 text-sm mt-1">
+                Answer all {module.quiz.length} questions. You need {Math.ceil(module.quiz.length * 5 / 6)} out of {module.quiz.length} to pass. You can retry as many times as you like.
+              </p>
             </div>
             <QuizStep module={module} onComplete={handleModuleComplete} />
           </div>

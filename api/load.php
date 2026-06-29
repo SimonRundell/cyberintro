@@ -1,7 +1,5 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-
+require_once __DIR__ . '/cors.php';
 require_once __DIR__ . '/db.php';
 
 $code = trim($_GET['code'] ?? '');
