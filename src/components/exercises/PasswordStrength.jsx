@@ -5,7 +5,7 @@
  * "Strong", then explicitly clicks the "I understand" confirmation button.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * Scores a password and returns a human-readable strength level.
@@ -87,6 +87,13 @@ export default function PasswordStrength({ onComplete }) {
 
   const readyToComplete = tested >= 3 && foundStrong;
 
+  useEffect(() => {
+    if (readyToComplete) {
+      const t = setTimeout(onComplete, 1800);
+      return () => clearTimeout(t);
+    }
+  }, [readyToComplete]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="space-y-5">
       <div className="bg-slate-50 rounded-xl p-5 space-y-4">
@@ -154,13 +161,8 @@ export default function PasswordStrength({ onComplete }) {
       </div>
 
       {readyToComplete && (
-        <div className="text-center pt-2">
-          <button
-            onClick={onComplete}
-            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors"
-          >
-            I understand password strength → Continue to Quiz
-          </button>
+        <div className="text-center pt-2 text-emerald-700 font-semibold text-sm">
+          ✓ Exercise complete — scroll down to continue.
         </div>
       )}
     </div>

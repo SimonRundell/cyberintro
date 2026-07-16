@@ -18,7 +18,6 @@ export default function UrlChecker({ data, onComplete }) {
   const [answered, setAnswered] = useState(null);
   const [results, setResults] = useState([]);
   const [finished, setFinished] = useState(false);
-  const [exerciseDone, setExerciseDone] = useState(false);
 
   const current = data.urls[index];
 
@@ -40,17 +39,6 @@ export default function UrlChecker({ data, onComplete }) {
   };
 
   const correct = answered === current?.safe;
-
-  if (exerciseDone) return (
-    <div className="text-center py-8 space-y-4">
-      <div className="text-5xl">🌐</div>
-      <h3 className="text-xl font-bold text-emerald-700">URL detective skills: active!</h3>
-      <p className="text-slate-600 text-sm">Continue to the quiz to check your safe browsing knowledge.</p>
-      <button onClick={onComplete} className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors">
-        Continue to Quiz →
-      </button>
-    </div>
-  );
 
   if (finished) {
     const score = results.filter(r => r.answered === r.safe).length;
@@ -77,8 +65,8 @@ export default function UrlChecker({ data, onComplete }) {
           ))}
         </div>
         <div className="text-center">
-          <button onClick={() => setExerciseDone(true)} className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors">
-            Continue to Quiz →
+          <button onClick={onComplete} className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors">
+            Done — scroll down to continue →
           </button>
         </div>
       </div>

@@ -66,7 +66,7 @@ export default function ScenarioResponse({ data, onComplete }) {
         </div>
         <div className="text-center">
           <button onClick={onComplete} className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors">
-            Continue to Quiz →
+            Done — scroll down to continue →
           </button>
         </div>
       </div>

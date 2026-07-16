@@ -75,7 +75,7 @@ export default function CMFloatAd({ color = '#334155', bgColor = '#f8fafc' }) {
         <img alt="cm-logo" src={CM_LOGO} style={{ flexShrink: 0, height: '60px', width: '85px', objectFit: 'contain', objectPosition: 'left center' }} />
         {!isMobile && (
           <span>
-            &nbsp;&nbsp;&copy; {currentYear} Designed and Created by Simon Rundell, Dept of ITDD,
+            &nbsp;&nbsp;&copy; {currentYear} Designed and Created by Simon Rundell, Dept of Cybersecurity and Digital Technology,
             Exeter College, Hele Road, Exeter EX4 4JS. | Tel: 01392 400500 | eMail:{' '}
             <a href="mailto:simonrundell@exe-coll.ac.uk" style={{ color, textDecoration: 'none' }}>
               simonrundell@exe-coll.ac.uk
@@ -84,7 +84,7 @@ export default function CMFloatAd({ color = '#334155', bgColor = '#f8fafc' }) {
         )}
         {isMobile && isHovered && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: 'xx-small', lineHeight: '1.2' }}>
-            <span>&copy; {currentYear} Simon Rundell, Dept of ITDD</span>
+            <span>&copy; {currentYear} Simon Rundell, Dept of Cybersecurity and Digital Technology</span>
             <span>Exeter College, Hele Road, Exeter EX4 4JS.</span>
             <span>Tel: 01392 400500</span>
             <a href="mailto:simonrundell@exe-coll.ac.uk" style={{ color, textDecoration: 'none' }}>

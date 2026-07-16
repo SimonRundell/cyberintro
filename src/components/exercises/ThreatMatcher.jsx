@@ -5,7 +5,7 @@
  * wrong attempts briefly flash the description card red before resetting the selection.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * @param {Object} props
@@ -27,6 +27,13 @@ export default function ThreatMatcher({ data, onComplete }) {
     setSelected(prev => prev === id ? null : id);
   };
 
+  useEffect(() => {
+    if (done) {
+      const t = setTimeout(onComplete, 1800);
+      return () => clearTimeout(t);
+    }
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleDesc = (id) => {
     if (!selected) return;
     if (id === selected) {
@@ -46,16 +53,10 @@ export default function ThreatMatcher({ data, onComplete }) {
   return (
     <div className="space-y-6">
       {done ? (
-        <div className="text-center py-8 space-y-4">
+        <div className="text-center py-8 space-y-3">
           <div className="text-5xl">🎉</div>
           <h3 className="text-xl font-bold text-emerald-700">Well done! All matched correctly.</h3>
-          <p className="text-slate-600 text-sm">You correctly identified all four cyber threats. Now test your knowledge with the quiz.</p>
-          <button
-            onClick={onComplete}
-            className="mt-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors"
-          >
-            Continue to Quiz →
-          </button>
+          <p className="text-slate-500 text-sm">Section complete — scroll down to continue.</p>
         </div>
       ) : (
         <>

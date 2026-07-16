@@ -17,6 +17,7 @@ dist-ssr
 api/.config.json
 public/video/*.mp4
 public/video/*.srt
+api/.live.config.json
 
 
 # Editor directories and files

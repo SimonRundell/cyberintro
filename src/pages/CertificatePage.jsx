@@ -1,12 +1,13 @@
 /**
  * @file CertificatePage.jsx
- * Completion certificate page shown after all seven module quizzes are passed.
- * Collects the student's full name (separate from the first name used during the course),
- * then renders a printable certificate. Export to PDF is handled by the browser's
- * native print-to-PDF dialogue triggered by window.print().
+ * Completion certificate page shown after all three module quizzes are passed.
+ * Collects the student's full name, renders an A5-landscape certificate, and
+ * exports it as a PDF using html2canvas + jsPDF — no browser print dialog needed.
  */
 
 import { useState, useRef } from 'react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import { MODULES } from '../data/courseData';
 
 /** @returns {JSX.Element} Decorative gold star/seal SVG for the certificate */
@@ -43,10 +44,10 @@ function ShieldIcon() {
 }
 
 /**
- * Certificate page shown after all seven modules are passed.
- * Two-stage render: first a full-name input form, then the printable certificate.
- * PDF export is handled by window.print() combined with @media print CSS that
- * isolates the #certificate-print element.
+ * Certificate page shown after all three modules are passed.
+ * Two-stage render: first a full-name input form, then the A5-landscape certificate.
+ * PDF export uses html2canvas to rasterise the certificate div, then jsPDF to
+ * embed it into an A5-landscape PDF downloaded directly — no browser print dialog.
  *
  * @param {Object} props
  * @param {import('../hooks/useProgress').ProgressState} props.progress
@@ -57,6 +58,7 @@ export default function CertificatePage({ progress, onGoHome }) {
   const [fullName, setFullName] = useState(progress.fullName || '');
   const [confirmed, setConfirmed] = useState(!!progress.fullName);
   const [nameError, setNameError] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const certRef = useRef(null);
 
   const totalScore = MODULES.reduce((sum, m) => sum + (progress.modules[m.id]?.quizScore || 0), 0);
@@ -70,8 +72,30 @@ export default function CertificatePage({ progress, onGoHome }) {
     setConfirmed(true);
   };
 
-  const handlePrint = () => {
-    window.print();
+  /**
+   * Render the certificate div to a canvas at 2× scale for crisp output,
+   * then embed it into an A5-landscape PDF and trigger a file download.
+   */
+  const handleDownloadPdf = async () => {
+    if (!certRef.current || downloading) return;
+    setDownloading(true);
+    try {
+      const canvas = await html2canvas(certRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+      });
+
+      // A5 landscape in mm: 210 × 148
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a5' });
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 148);
+      pdf.save(`cybersecurity-certificate-${fullName.replace(/\s+/g, '-').toLowerCase()}.pdf`);
+    } catch (err) {
+      console.error('[CertificatePage] PDF export failed:', err);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   if (!confirmed) {
@@ -114,20 +138,19 @@ export default function CertificatePage({ progress, onGoHome }) {
         </button>
         <div className="flex-1" />
         <button
-          onClick={handlePrint}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm transition-colors"
+          onClick={handleDownloadPdf}
+          disabled={downloading}
+          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold rounded-lg text-sm transition-colors"
         >
-          🖨️ Print / Save as PDF
+          {downloading ? '⏳ Generating PDF…' : '⬇️ Download Certificate (PDF)'}
         </button>
       </div>
-      <p className="max-w-4xl mx-auto text-center text-xs text-slate-400 mb-6 no-print">
-        In the print dialog, choose <strong>Save as PDF</strong> to save a digital copy.
-      </p>
 
-      {/* Certificate */}
-      <div id="certificate-print" ref={certRef}>
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden"
-          style={{ border: '8px solid #1e3a8a', outline: '3px solid #d97706' }}>
+      {/* Certificate — fixed to A5 landscape proportions for accurate PDF capture */}
+      <div id="certificate-print" ref={certRef}
+        style={{ width: '794px', margin: '0 auto' }}>
+        <div className="bg-white overflow-hidden"
+          style={{ border: '8px solid #1e3a8a', outline: '3px solid #d97706', width: '794px' }}>
           {/* Top band */}
           <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 px-10 py-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -141,36 +164,36 @@ export default function CertificatePage({ progress, onGoHome }) {
           </div>
 
           {/* Main content */}
-          <div className="px-10 py-10 text-center space-y-4" style={{ background: 'linear-gradient(135deg, #fff 0%, #eff6ff 50%, #fff 100%)' }}>
+          <div className="px-10 py-5 text-center space-y-2" style={{ background: 'linear-gradient(135deg, #fff 0%, #eff6ff 50%, #fff 100%)' }}>
             <p className="text-slate-400 text-sm font-semibold uppercase tracking-widest">Certificate of Completion</p>
-            <p className="text-slate-600 text-base">This is to certify that</p>
-            <p className="text-4xl font-extrabold text-slate-900 mt-2 mb-2" style={{ fontFamily: 'Georgia, serif', color: '#1e3a8a' }}>
+            <p className="text-slate-600 text-sm">This is to certify that</p>
+            <p className="text-3xl font-extrabold mt-1 mb-1" style={{ fontFamily: 'Georgia, serif', color: '#1e3a8a' }}>
               {fullName}
             </p>
-            <p className="text-slate-600 text-base">has successfully completed all three modules of</p>
-            <p className="text-2xl font-bold text-slate-800 mt-1">Cybersecurity Essentials</p>
-            <p className="text-slate-500 text-sm">an introductory course in online safety, cyber threats, and digital privacy</p>
+            <p className="text-slate-600 text-sm">has successfully completed all three modules of</p>
+            <p className="text-xl font-bold text-slate-800 mt-0.5">Cybersecurity Essentials</p>
+            <p className="text-slate-500 text-xs">an introductory course in online safety, cyber threats, and digital privacy</p>
 
-            {/* Score badge */}
-            <div className="inline-flex items-center gap-4 bg-slate-800 text-white px-6 py-3 rounded-xl mt-3">
-              <div className="text-center">
-                <div className="text-2xl font-extrabold">{pct}%</div>
-                <div className="text-xs text-slate-400">Overall Score</div>
+            {/* Score badge — inline styles required for correct html2canvas rendering */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '1rem', backgroundColor: 'transparent', border: '2px solid #1e3a8a', color: '#1e3a8a', padding: '0.5rem 1.25rem', borderRadius: '0.75rem', marginTop: '0.75rem' }}>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800 }}>{pct}%</div>
+                <div style={{ fontSize: '0.75rem', color: '#475569' }}>Overall Score</div>
               </div>
-              <div className="w-px h-10 bg-slate-600" />
-              <div className="text-center">
-                <div className="text-2xl font-extrabold">{totalScore}/{totalQuestions}</div>
-                <div className="text-xs text-slate-400">Questions Correct</div>
+              <div style={{ width: '1px', height: '2rem', backgroundColor: '#1e3a8a' }} />
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800 }}>{totalScore}/{totalQuestions}</div>
+                <div style={{ fontSize: '0.75rem', color: '#475569' }}>Questions Correct</div>
               </div>
             </div>
 
-            <p className="text-slate-400 text-sm pt-2">Completed on {completionDate}</p>
+            <p className="text-slate-400 text-xs pt-1">Completed on {completionDate}</p>
           </div>
 
           {/* Module scores table */}
-          <div className="px-10 pb-8">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3 text-center">Module Scores</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="px-10 pb-4">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2 text-center">Module Scores</p>
+            <div className="grid grid-cols-3 gap-2">
               {MODULES.map(m => {
                 const mod = progress.modules[m.id];
                 const modPct = mod?.quizTotal ? Math.round((mod.quizScore / mod.quizTotal) * 100) : 0;

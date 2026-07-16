@@ -7,7 +7,7 @@
  * corrective feedback without counting toward the score.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * @param {Object} props
@@ -57,14 +57,18 @@ export default function PhishingSpotter({ data, onComplete }) {
     return decoy && wrongClicks.has(decoy.id);
   };
 
+  useEffect(() => {
+    if (done) {
+      const t = setTimeout(onComplete, 1800);
+      return () => clearTimeout(t);
+    }
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (done) return (
-    <div className="text-center py-8 space-y-4">
+    <div className="text-center py-8 space-y-3">
       <div className="text-5xl">🕵️</div>
       <h3 className="text-xl font-bold text-emerald-700">Excellent! You found all {total} red flags.</h3>
-      <p className="text-slate-600 text-sm">You can now spot a phishing email. Take the quiz to test your wider knowledge.</p>
-      <button onClick={onComplete} className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors">
-        Continue to Quiz →
-      </button>
+      <p className="text-slate-500 text-sm">Section complete — scroll down to continue.</p>
     </div>
   );
 

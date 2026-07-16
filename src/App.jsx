@@ -64,37 +64,52 @@ function ModuleRoute({ config, moduleNumber }) {
   // Set by handleNewStart; signals useEffect to call startCourse after API responds.
   const pendingStartRef = useRef(false);
 
+  const navigate = useNavigate();
   const module = MODULES.find(m => m.id === moduleNumber);
 
-  // When progress loads, check prerequisites and decide the next view.
+  // When progress loads, jump the student to the right place automatically.
+  // This handles both auto-resume (sessionStorage) and manual code entry.
+  // Note: handleModuleComplete sets view directly, so it bypasses this entirely —
+  // the "Module X Complete" screen still shows after finishing a live quiz.
   useEffect(() => {
-    // console.log(`[ModuleRoute ${moduleNumber}] useEffect — status=${status} view=${view}`);
-    // console.log(`[ModuleRoute ${moduleNumber}] progress snapshot:`, JSON.stringify(progress.modules));
     if (status !== 'ready' && status !== 'found') return;
 
+    const allPassed = MODULES.every(m => progress.modules[m.id]?.passed);
+    const firstIncomplete = MODULES.find(m => !progress.modules[m.id]?.passed);
+
+    // Find the module this student should be on right now.
+    // All done → module 3 (certificate); otherwise → first incomplete.
+    const targetId = allPassed ? 3 : firstIncomplete?.id;
+
+    if (targetId !== moduleNumber) {
+      // Wrong module page — navigate to the right one.
+      // sessionStorage already holds the code, so the target module auto-loads.
+      navigate(`/module${targetId}`);
+      return;
+    }
+
+    // We're on the correct module. Decide the view.
+    if (allPassed && moduleNumber === 3) {
+      setView('certificate');
+      return;
+    }
+
     if (moduleNumber === 1) {
-      if (progress.modules[1]?.passed) {
-        // console.log(`[ModuleRoute 1] M1 already passed → view=complete`);
-        setView('complete');
-      } else if (pendingStartRef.current) {
-        // console.log(`[ModuleRoute 1] pendingStart → startCourse + view=module`);
+      if (pendingStartRef.current) {
         pendingStartRef.current = false;
         startCourse();
         setView('module');
       } else if (progress.startDate) {
-        // console.log(`[ModuleRoute 1] has startDate → view=module (resume)`);
         setView('module');
-      } else {
-        // console.log(`[ModuleRoute 1] new student — staying on entry`);
       }
+      // else: brand-new student — stay on entry
     } else {
+      // Modules 2+: we know prev is passed (we're the first incomplete)
+      // but validate in case of unusual DB state.
       const prevPassed = progress.modules[moduleNumber - 1]?.passed === true;
-      // console.log(`[ModuleRoute ${moduleNumber}] prevModule(${moduleNumber - 1}).passed=${prevPassed}`);
       if (prevPassed) {
-        // console.log(`[ModuleRoute ${moduleNumber}] prereq met → view=module`);
         setView('module');
       } else {
-        // console.log(`[ModuleRoute ${moduleNumber}] prereq NOT met → setPrereqError`);
         setPrereqError(
           `You need to complete and pass Module ${moduleNumber - 1} before you can access this module. ` +
           `Check you have entered the correct code.`
@@ -466,8 +481,8 @@ function ModuleComplete({ moduleNumber, studentCode, quizScore, quizTotal, onLog
   const nextModule = moduleNumber + 1;
 
   const handleNextModule = () => {
-    // Log out first so the next module starts with a clean session load.
-    onLogout();
+    // Navigate without logging out — sessionStorage retains the code so the
+    // next module auto-loads progress and skips the code entry screen entirely.
     navigate(`/module${nextModule}`);
   };
 
